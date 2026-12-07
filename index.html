@@ -806,7 +806,9 @@ rec.skin=rec.skin||{own:{},use:{theme:'wood',jar:'glass',cone:'plain'}};
 const list=k=>k==='cone'?SKINS.cone.concat(SPEC.map(sp=>({id:'sp_'+sp.id,n:sp.n,c:sp.c,a:sp.a,sx:sp.sx,sy:sp.sy,spec:sp})).sort((a,b)=>(rec.bag[b.spec.id]?1:0)-(rec.bag[a.spec.id]?1:0))):SKINS[k];
 const owns=(k,it)=>it.spec?!!rec.bag[it.spec.id]:(!it.p||rec.skin.own[k+':'+it.id]);
 var TRIAL=null;
-const cur=k=>{if(k==='cone'&&TRIAL){const it=list('cone').find(x=>x.id==='sp_'+TRIAL);if(it)return it}return list(k).find(x=>x.id===rec.skin.use[k]&&owns(k,x))||SKINS[k][0]};
+rec.trials=rec.trials||{};if(rec.trial){rec.trials[rec.trial]=(rec.trials[rec.trial]||0)+1;rec.tsel=rec.trial;delete rec.trial}
+const trN=id=>rec.bag[id]?0:(rec.trials[id]||0),tselOK=()=>rec.tsel&&trN(rec.tsel)>0;
+const cur=k=>{const tid=k==='cone'?(TRIAL||(tselOK()?rec.tsel:null)):null;if(tid){const it=list('cone').find(x=>x.id==='sp_'+tid);if(it)return it}return list(k).find(x=>x.id===rec.skin.use[k]&&owns(k,x))||SKINS[k][0]};
 let JAR=SKINS.jar[0],CS={sx:1,sy:1};
 function applySkins(){
   const t=cur('theme'),R=document.documentElement;
@@ -895,7 +897,7 @@ function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
     return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(){$('probT').innerHTML=probHTML();
-  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${chPct(x.id,rec.ch[x.id])}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
+  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${chPct(x.id,rec.ch[x.id])}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>${Object.keys(rec.trials).filter(k=>trN(k)>0).length?`<p class="bh">攒下的试用次数</p><div class="binv">${Object.keys(rec.trials).filter(k=>trN(k)>0).map(k=>`<span>${SPEC.find(x=>x.id===k).n} ×${trN(k)}</span>`).join('')}</div>`:''}`;
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
   $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}<br>🎨 ${VISN[sp.r]}</em>`:''}</div>`}).join('');
   $('bag').classList.add('on');
@@ -911,7 +913,7 @@ function openShop(){
   draw();$('prep').classList.add('on');
 }
 function start(next){if(next)lv++;start2(false)}
-function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(rec.trial){TRIAL=rec.trial;rec.trial=null;saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
+function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(tselOK()){TRIAL=rec.tsel;rec.trials[TRIAL]--;if(rec.trials[TRIAL]<=0){delete rec.trials[TRIAL];rec.tsel=null}saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
   // 商店买的概率只管这一局：开局时取出来，商店清零
   if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
   $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
@@ -1052,13 +1054,13 @@ addEventListener('pointermove',e=>{if(!HD.cand&&!HD.on)return;const [x,y]=hcPos(
 addEventListener('pointerup',()=>{if(HD.on){HC.vx=Math.max(-2500,Math.min(2500,HD.vx));HC.vy=Math.max(-2500,Math.min(2500,HD.vy));HC.va+=HC.vx*.004;SFX.plop()}else if(HD.cand)hcTap(HD.sx,HD.sy);HD.on=HD.cand=false});
 // 品种横条：首尾相接，可以一直滑
 const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
-const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
-function cardHTML(sp){const tri=rec.trial===sp.id,own=sp.id==='plain'||!!rec.bag[sp.id]||tri,rc=sp.r>0?RAR[sp.r][1]:null;
-  return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${tri?'<em style="background:#d0533f">试用</em>':isOn(sp)?'<em>出战</em>':''}</button>`}
+const isOn=sp=>tselOK()?sp.id===rec.tsel:sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
+function cardHTML(sp){const tn=sp.id==='plain'?0:trN(sp.id),tri=tn>0,own=sp.id==='plain'||!!rec.bag[sp.id]||tri,rc=sp.r>0?RAR[sp.r][1]:null;
+  return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${tri?`<em style="background:#d0533f">试用×${tn}</em>`:isOn(sp)?'<em>出战</em>':''}</button>`}
 let hsLock=null;
-function updPick(){const c=cur('cone'),tr=rec.trial&&SPEC.find(x=>x.id===rec.trial);
+function updPick(){const c=cur('cone'),tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);
   if(HS.lotto){$('hPick').innerHTML='转呀转……';return}
-  if(tr&&!hsLock){$('hPick').innerHTML=`<b style="color:${RAR[tr.r][1]}">下一局试用</b> ${tr.n}：${tr.e}<br>🎨 ${VISN[tr.r]}`;return}
+  if(tr&&!hsLock){$('hPick').innerHTML=`<b style="color:#d0533f">试用 ${tr.n}（还剩 ${trN(tr.id)} 局）</b>：${tr.e}<br>🎨 ${VISN[tr.r]}`;return}
   if(hsLock){$('hPick').innerHTML='<b style="color:#9a968a">？？？</b> 还没获得这个品种<br>每天通关领盲盒，有机会开到';return}
   $('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
 // 一格一格的转盘：卡片宽 84 + 间距 10，正中间的那张就是选中的
@@ -1075,10 +1077,11 @@ function hsTick(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n;
   const now=performance.now();if(HS.pend>0&&now-HS.tt>=34){const gap=now-HS.tt;HS.pend--;HS.tt=now;SFX.tick(gap<60?.8:1);SFX.buzz(gap<60?6:10)}}
 setInterval(()=>{if(HS.pend>0)hsTick()},17);
 function hsSelect(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n,sp=CARDS()[i];
-  if(sp.id===rec.trial){hsLock=null;updPick();return}
+  if(sp.id!=='plain'&&trN(sp.id)>0){hsLock=null;if(rec.tsel!==sp.id){rec.tsel=sp.id;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick();upGo();return}
   if(sp.id!=='plain'&&!rec.bag[sp.id]){hsLock=sp.id;updPick();return}
-  hsLock=null;const want=sp.id==='plain'?'plain':'sp_'+sp.id;
-  if(rec.skin.use.cone!==want){rec.skin.use.cone=want;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick()}
+  hsLock=null;const want=sp.id==='plain'?'plain':'sp_'+sp.id;const hadT=!!rec.tsel;rec.tsel=null;
+  if(hadT)saveRec();upGo();
+  if(rec.skin.use.cone!==want||hadT){rec.skin.use.cone=want;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick()}
 function hsGlide(){cancelAnimationFrame(HS.raf);let last=performance.now();
   const step=now=>{const dt=Math.min(40,now-last);last=now;const st=$('hStrip');
     if(HS.snap==null){st.scrollLeft+=HS.v*dt;HS.v*=Math.pow(.983,dt/16);if(Math.abs(HS.v)<.2)HS.snap=hsAt(hsIdx(st.scrollLeft+HS.v*40))}
@@ -1100,20 +1103,20 @@ $('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||
   const i=[...$('hStrip').querySelectorAll('.hc')].indexOf(b);HS.v=0;HS.snap=hsAt(i);hsGlide()});
 // 看广告抽一次：转盘飞快转几圈，停在抽中的品种上，下一局就用它（只用一局，不进背包）
 const TRW=[.45,.33,.17,.05];
-function rollTrial(){let r=Math.random(),k=0;while(k<3&&r>TRW[k]){r-=TRW[k];k++}const pool=SPEC.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
+function rollTrial(){const left=SPEC.filter(x=>!rec.bag[x.id]);if(!left.length)return null;const tw=TRW.map((w,k)=>left.some(x=>x.r===k)?w:0),sum=tw.reduce((a,b)=>a+b,0);let r=Math.random()*sum,k=0;while(k<3&&r>tw[k]){r-=tw[k];k++}while(!tw[k])k--;const pool=left.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
 function lottoSpin(sp){const st=$('hStrip'),n=hsN(),w=n*HP,i0=hsIdx(st.scrollLeft),ti=CARDS().findIndex(c=>c.id===sp.id);
   const steps=3*n+((ti-i0)%n+n)%n,D=steps*HP,p0=hsAt(i0),T=3600+Math.random()*600,t0=performance.now();
   cancelAnimationFrame(HS.raf);HS.lotto=true;hsLock=null;updPick();$('hLot').disabled=true;
   const step=now=>{const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3.2),p=p0+D*e;st.scrollLeft=((p-w*.5)%w+w)%w+w*.5;hsTick();
-    if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;rec.trial=sp.id;saveRec();SFX.fanfare();drawStrip(true);
-      $('hGo').textContent='开始（试用'+sp.n+'）';updPick();
-      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p><p class="nt" style="text-align:center">下一局用它泡松果，只能用一局</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div></div>`)}};
+    if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;rec.trials[sp.id]=(rec.trials[sp.id]||0)+1;rec.tsel=sp.id;saveRec();applySkins();SFX.fanfare();drawStrip(true);upGo();updPick();
+      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p><p class="nt" style="text-align:center">试用次数 +1，现在一共 ${trN(sp.id)} 局。可以攒着，在转盘上转到它就能用</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div></div>`)}};
   HS.raf=requestAnimationFrame(step)}
-$('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
+$('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>{const sp=rollTrial();if(sp)lottoSpin(sp);else{bank+=20;save();openInfo('全都收集齐啦','<p style="text-align:center">所有品种你都有了，送你 20 松子</p>')}})};
 $('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}});
+function upGo(){const tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);$('hGo').textContent=tr?`开始（试用${tr.n}）`:'开始'}
 var homeReady=false;
 function showHome(){ended=true;homeReady=true;if(rec.lv1done&&lv<2)lv=2;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
-  $('hGo').textContent=rec.trial?'开始（试用'+SPEC.find(x=>x.id===rec.trial).n+'）':'开始';$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
+  upGo();$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
 $('hGo').onclick=()=>start(false);
 $('ovHome').onclick=()=>showHome();
 $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')};
