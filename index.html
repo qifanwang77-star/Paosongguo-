@@ -32,6 +32,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <symbol id="scoop" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6" stroke="var(--wood2)" stroke-width="2.6" stroke-linecap="round"/><path d="M15 9.5 6 18.5a3 3 0 0 1-4.2-4.2L10.8 5.3c1.6 1.2 3 2.6 4.2 4.2z" fill="#c9d3d6" stroke="#4d5a5e" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 15.5l4-4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></symbol>
   <symbol id="flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.5 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4 2.4-5 .2 1.6.9 2.6 1.9 3.1C10.8 8.8 11 5.5 12 2.5z" fill="#ff8a3d" stroke="#b3471f" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 12c.6 1.6 2.6 2.4 2.6 4.6a2.6 2.6 0 0 1-5.2 0c0-1.5 1.4-2.6 2.6-4.6z" fill="#ffd23f"/></symbol>
   <symbol id="box" viewBox="0 0 24 24"><path d="M3.5 8.5h17v11a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z" fill="var(--wood3)" stroke="#3a2717" stroke-width="1.7" stroke-linejoin="round"/><rect x="2.5" y="5" width="19" height="4" rx="1" fill="var(--wood)" stroke="#3a2717" stroke-width="1.7"/><path d="M12 5v16" stroke="#d0533f" stroke-width="2.4"/><path d="M12 5c-2-3.5-6-3-5 0M12 5c2-3.5 6-3 5 0" fill="none" stroke="#d0533f" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="brush" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.1-1-1.4-1-2.4 0-.9.8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" fill="var(--wood3)" stroke="#3a2717" stroke-width="1.7"/><circle cx="7.5" cy="11" r="1.6" fill="#d0533f"/><circle cx="10.5" cy="7.2" r="1.6" fill="#ffd23f"/><circle cx="15" cy="7.5" r="1.6" fill="#3f6b4c"/><circle cx="17.5" cy="11" r="1.6" fill="#5fa8d3"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></symbol>
   <symbol id="play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
   <symbol id="retry" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.1-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M18 3v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -44,8 +45,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 <style>
 .head{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0}
 .trow{display:flex;align-items:center;gap:8px}
-.logo{flex:1;margin:0;text-align:center;font-weight:400;font-size:clamp(40px,12vw,60px);line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 3px 0 var(--card),0 6px 14px rgba(80,50,20,.18)}
-.round{width:44px;height:44px;border-radius:14px;background:var(--card);padding:11px;box-shadow:0 2px 0 rgba(80,50,20,.2);flex:none}
+.logo{flex:1;margin:0;text-align:center;font-weight:400;font-size:clamp(32px,10.5vw,60px);white-space:nowrap;line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 3px 0 var(--card),0 6px 14px rgba(80,50,20,.18)}
+.round{width:42px;height:42px;border-radius:14px;background:var(--card);padding:11px;box-shadow:0 2px 0 rgba(80,50,20,.2);flex:none}
 .round.ghost{opacity:.6}.round.ghost[aria-pressed=true]{opacity:1}
 .trow .round+.round{margin-left:-2px}
 .lv{width:44px;height:44px;border-radius:50%;background:var(--pine);color:var(--card);display:grid;place-items:center;font-size:20px;flex:none}
@@ -62,6 +63,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="trow">
     <div class="lv" id="lv" aria-label="关卡">1</div>
     <h1 class="logo">泡松果</h1>
+    <button class="round" id="bSkin" aria-label="装扮"><svg class="ico"><use href="#brush"/></svg></button>
     <button class="round" id="bBag" aria-label="松果仓库"><svg class="ico"><use href="#box"/></svg></button>
     <button class="round" id="bPause" aria-label="暂停"><svg class="ico"><use href="#pause"/></svg></button>
   </div>
@@ -160,6 +162,15 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 @keyframes glow{to{transform:scale(1.08);box-shadow:0 0 0 10px rgba(255,214,107,.45),0 0 90px 30px rgba(255,200,80,.6)}}
 @keyframes wtIn{from{opacity:0;transform:rotate(-8deg) scale(.2)}}
 .confetti{position:fixed;left:0;top:0;z-index:11;pointer-events:none}
+.skbank{display:flex;align-items:center;justify-content:center;gap:6px;font-size:22px;margin:2px 0 8px}.skbank svg{width:16px;height:22px}
+.sktabs{display:flex;gap:6px;background:var(--sky);padding:4px;border-radius:14px}.sktab{flex:1;height:40px;border-radius:11px;font-size:17px}.sktab[aria-pressed=true]{background:var(--card);box-shadow:0 2px 0 rgba(80,50,20,.15)}
+.skgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px;max-height:52vh;overflow:auto}
+.skc{background:var(--sky);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}.skc.on{box-shadow:inset 0 0 0 3px var(--amber)}
+.skc>svg{width:100%;height:70px}.skc p{margin:0;font-size:15px}
+.sw{display:flex;height:70px;width:100%;border-radius:10px;overflow:hidden;border:2px solid rgba(58,39,23,.25)}.sw i{flex:1}
+.skb{width:100%;height:34px;border-radius:10px;background:var(--pine);color:var(--card);font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px}.skb svg{width:11px;height:15px}
+.buyb{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px rgba(58,39,23,.15)}.skb:disabled{opacity:.4}
+.using{height:34px;line-height:34px;font-size:14px;color:var(--amber)}
 .runInfo{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:15px;opacity:.85}.runInfo b{font-weight:400;color:var(--pine);font-size:18px}
 .giftBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;margin-top:10px;border-radius:16px;background:#ffe2a8;font-size:20px;box-shadow:0 3px 0 rgba(80,50,20,.2);animation:beat 1s ease-in-out infinite}.giftBtn svg{width:28px;height:28px}
 .gcard{min-height:340px;display:grid;place-items:center}
@@ -211,6 +222,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div id="gOut" class="gout" style="display:none"><div class="gglow"></div><div id="gCone" class="gcone"></div><div id="gRar" class="grar"></div><h2 id="gName"></h2><p id="gDesc"></p><small id="gNew"></small>
     <div class="go"><button id="gOk">放进仓库</button></div></div>
 </div></div>
+<div class="ov" id="skin"><div class="card bcard"><h2>装扮</h2>
+  <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="skBank">0</span></div>
+  <div class="sktabs"><button class="sktab" data-k="theme">配色</button><button class="sktab" data-k="jar">罐子</button><button class="sktab" data-k="cone">松果</button></div>
+  <div class="skgrid" id="skGrid"></div><div class="go"><button id="skX">关闭</button></div></div></div>
 <div class="ov" id="bag"><div class="card bcard"><h2>松果仓库 <small id="bagN"></small></h2><div class="bgrid" id="bagGrid"></div><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 2 关，可以领一个盲盒</p></div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
@@ -326,19 +341,19 @@ function drawStore(){
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,CW,CH);
   const {l,r,top,bot,lim}=J,pad=8;
   // 罐身背面
-  cx.fillStyle=dark()?'rgba(120,180,200,.16)':'rgba(205,236,242,.42)';
+  cx.fillStyle=JAR.g;
   rr(l-pad,top,r-l+pad*2,bot-top+pad,22);cx.fill();
   // 溢出线
   const hi=pile.reduce((m,c)=>c.age>.8?Math.min(m,c.y-c.r):m,1e9),danger=hi<lim+(bot-top)*.12;
   $('warn').classList.toggle('on',danger&&!ended);
   cx.setLineDash([6,6]);cx.strokeStyle=danger?'#d0533f':'rgba(120,90,60,.35)';cx.lineWidth=2;cx.beginPath();cx.moveTo(l,lim);cx.lineTo(r,lim);cx.stroke();cx.setLineDash([]);
   // 松果
-  for(const c of pile){const im=sprites[c.z];if(!im.complete)continue;cx.save();cx.translate(c.x,c.y);cx.rotate(c.a);const s=c.r*2.55;cx.drawImage(im,-s/2,-s*.58,s,s*1.08);cx.restore()}
+  for(const c of pile){const im=sprites[c.z];if(!im.complete)continue;cx.save();cx.filter=CF;cx.translate(c.x,c.y);cx.rotate(c.a);const s=c.r*2.55;cx.drawImage(im,-s/2,-s*.58,s,s*1.08);cx.restore()}
   // 罐身正面：描边 + 高光 + 瓶口
-  cx.strokeStyle='rgba(70,110,120,.55)';cx.lineWidth=3;rr(l-pad,top,r-l+pad*2,bot-top+pad,22);cx.stroke();
+  cx.strokeStyle=JAR.e;cx.lineWidth=3;rr(l-pad,top,r-l+pad*2,bot-top+pad,22);cx.stroke();
   cx.strokeStyle='rgba(255,255,255,.7)';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(l+6,top+30);cx.lineTo(l+6,bot-30);cx.stroke();
   cx.lineWidth=3;cx.beginPath();cx.moveTo(l+18,top+40);cx.lineTo(l+18,top+90);cx.stroke();
-  cx.fillStyle='rgba(185,133,82,.9)';rr(l-pad-6,top-8,r-l+pad*2+12,14,7);cx.fill();cx.strokeStyle='rgba(90,60,30,.6)';cx.lineWidth=2;cx.stroke();
+  cx.fillStyle=JAR.l;rr(l-pad-6,top-8,r-l+pad*2+12,14,7);cx.fill();cx.strokeStyle=JAR.le;cx.lineWidth=2;cx.stroke();
 }
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
@@ -356,7 +371,7 @@ cv.addEventListener('pointerdown',e=>{
 function flyCone(z,x0,y0,p,done){
   const t=p.el.getBoundingClientRect(),x1=t.left+t.width/2,y1=t.top+t.height*.52,s=SIZES[z].r*J.u*2.4;
   const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','-60 -70 120 130');el.setAttribute('class','fly');
-  el.style.cssText+=`width:${s}px;height:${s*1.08}px;left:0;top:0`;el.innerHTML=cone(1,1,false,0,0);document.body.appendChild(el);
+  el.style.cssText+=`width:${s}px;height:${s*1.08}px;left:0;top:0`;el.style.filter=CF;el.innerHTML=cone(1,1,false,0,0);document.body.appendChild(el);
   const an=el.animate([{transform:`translate(${x0-s/2}px,${y0-s*.6}px)`},{transform:`translate(${(x0+x1)/2-s/2}px,${Math.min(y0,y1)-60}px) rotate(180deg)`},{transform:`translate(${x1-s/2}px,${y1-s*.6}px) rotate(360deg) scale(.8)`}],{duration:420,easing:'ease-in-out'});
   an.onfinish=()=>{el.remove();done()};
 }
@@ -364,13 +379,13 @@ function flyCone(z,x0,y0,p,done){
 /* ---------- 泡水罐 ---------- */
 function potSVG(p,now){
   const c=p.c;let back='',coneS='',front='',ring='';
-  const jar=`<path d="M14 26h72v104q0 14-14 14H28q-14 0-14-14z" fill="var(--glass)" stroke="rgba(70,110,120,.55)" stroke-width="2.5"/>`;
-  const water=`<path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="var(--water)" opacity=".32"/><path d="M16 62q34 6 68 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`;
-  const shine=`<path d="M22 40v86" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/><rect x="10" y="20" width="80" height="9" rx="4.5" fill="var(--wood3)" stroke="var(--wood2)" stroke-width="1.5"/>`;
+  const jar=`<path d="M14 26h72v104q0 14-14 14H28q-14 0-14-14z" fill="var(--jg)" stroke="var(--je)" stroke-width="2.5"/>`;
+  const water=`<path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="var(--jw)" opacity=".32"/><path d="M16 62q34 6 68 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+  const shine=`<path d="M22 40v86" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/><rect x="10" y="20" width="80" height="9" rx="4.5" fill="var(--jl)" stroke="var(--jle)" stroke-width="1.5"/>`;
   if(c){
     const S=SIZES[c.z],d=c.e-S.T,ruined=d>W.over,open=Math.max(0,1-Math.min(c.e/S.T,1)),frozen=c.f>0;
     const age=(now-c.t0)/380,dy=age<1?-50*(1-age)*(1-age):0,bob=frozen?0:Math.sin(now/650+p.i*2)*1.2;
-    const sc=.42+c.z*.07;coneS=cone(open,sc,ruined,50,86+bob+dy);
+    const sc=.42+c.z*.07;coneS=`<g style="filter:${ruined?'none':CF}">${cone(open,sc,ruined,50,86+bob+dy)}</g>`;
     // 计时圈：围着松果的一圈，清楚显示进度与完美区间
     const tot=S.T+W.over,R=33,C=2*Math.PI*R,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
     const arc=(a,b,col,w)=>`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`;
@@ -530,6 +545,56 @@ function finishRun(){
   $('ovGo').innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#retry"/></svg>再来一次</span>`;$('ovGo').setAttribute('aria-label','再来一次');
   shop();celebrate(()=>$('ov').classList.add('on'));
 }
+/* ---------- 装扮：松子唯一的长期用途 ---------- */
+const SKINS={
+ theme:[
+  {id:'wood',n:'原木',p:0,v:null,sw:['#f3e7cf','#b98552','#3f6b4c']},
+  {id:'matcha',n:'抹茶',p:150,v:{sky:'#e7efd9',sky2:'#cfdcb8',wood:'#8fa66a',wood2:'#5f7744',wood3:'#b9cc8f',pine:'#4d7a3a',card:'#f8fbef',ink:'#2d3a22'},sw:['#e7efd9','#8fa66a','#4d7a3a']},
+  {id:'sakura',n:'樱花',p:200,v:{sky:'#fbe7ea',sky2:'#f2c9d0',wood:'#d48f9b',wood2:'#a85f6c',wood3:'#f0b7c1',pine:'#b8566a',card:'#fff6f7',ink:'#4a2a31'},sw:['#fbe7ea','#d48f9b','#b8566a']},
+  {id:'sea',n:'海盐',p:200,v:{sky:'#e3f0f5',sky2:'#c4dde7',wood:'#7fa7b8',wood2:'#4f7787',wood3:'#a9cad6',pine:'#2f6f86',card:'#f6fbfd',ink:'#1f3640'},sw:['#e3f0f5','#7fa7b8','#2f6f86']},
+  {id:'night',n:'夜灯',p:300,v:{sky:'#3a3f50',sky2:'#1f2330',wood:'#7a644a',wood2:'#a88a62',wood3:'#8a7254',pine:'#e8c37a',card:'#343a4a',ink:'#f3ead8'},sw:['#2a2f3d','#7a644a','#e8c37a']}],
+ jar:[
+  {id:'glass',n:'透明玻璃',p:0,g:'rgba(205,236,242,.42)',e:'rgba(70,110,120,.55)',l:'#d9a86f',le:'#8e5f35',w:'#7cc4c6'},
+  {id:'amber',n:'琥珀玻璃',p:250,g:'rgba(245,190,110,.34)',e:'rgba(150,90,30,.6)',l:'#8e5f35',le:'#5a3a1e',w:'#e8b26a'},
+  {id:'celadon',n:'青瓷',p:300,g:'rgba(160,210,190,.5)',e:'rgba(60,110,95,.7)',l:'#3f6b4c',le:'#24412d',w:'#6fb8a0'},
+  {id:'star',n:'星空',p:400,g:'rgba(80,90,160,.38)',e:'rgba(50,50,110,.75)',l:'#3b3f73',le:'#22254a',w:'#7d84e0'}],
+ cone:[
+  {id:'plain',n:'原色',p:0,f:'none'},
+  {id:'caramel',n:'焦糖',p:300,f:'sepia(.35) saturate(1.4) brightness(.92)'},
+  {id:'frost',n:'糖霜',p:350,f:'brightness(1.35) saturate(.6)'},
+  {id:'pink',n:'樱粉',p:400,f:'hue-rotate(-30deg) saturate(1.5) brightness(1.15)'},
+  {id:'gold',n:'金箔',p:600,f:'sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.2)'}]};
+rec.skin=rec.skin||{own:{},use:{theme:'wood',jar:'glass',cone:'plain'}};
+const cur=k=>SKINS[k].find(x=>x.id===rec.skin.use[k])||SKINS[k][0];
+let JAR=SKINS.jar[0],CF='none';
+function applySkins(){
+  const t=cur('theme'),R=document.documentElement;
+  ['sky','sky2','wood','wood2','wood3','pine','card','ink'].forEach(k=>R.style.removeProperty('--'+k));
+  if(t.v)Object.entries(t.v).forEach(([k,v])=>R.style.setProperty('--'+k,v));
+  JAR=cur('jar');CF=cur('cone').f;
+  R.style.setProperty('--jg',JAR.g);R.style.setProperty('--je',JAR.e);R.style.setProperty('--jl',JAR.l);R.style.setProperty('--jle',JAR.le);R.style.setProperty('--jw',JAR.w);
+}
+let skTab='theme';
+function skPrev(k,it){
+  if(k==='theme')return `<div class="sw">${it.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
+  if(k==='jar')return `<svg viewBox="0 0 100 150"><path d="M14 26h72v104q0 14-14 14H28q-14 0-14-14z" fill="${it.g}" stroke="${it.e}" stroke-width="3"/><path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="${it.w}" opacity=".35"/><rect x="10" y="20" width="80" height="9" rx="4.5" fill="${it.l}" stroke="${it.le}" stroke-width="1.5"/></svg>`;
+  return `<svg viewBox="-60 -75 120 135" style="filter:${it.f}">${cone(1,1,false,0,0)}</svg>`;
+}
+function openSkin(){
+  $('skBank').textContent=bank;
+  document.querySelectorAll('.sktab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===skTab));
+  $('skGrid').innerHTML=SKINS[skTab].map(it=>{const own=!it.p||rec.skin.own[skTab+':'+it.id],using=rec.skin.use[skTab]===it.id;
+    const btn=using?'<span class="using">使用中</span>':own?`<button class="skb" data-a="use" data-id="${it.id}">使用</button>`:`<button class="skb buyb" data-a="buy" data-id="${it.id}" ${bank<it.p?'disabled':''}><svg viewBox="0 0 20 28"><use href="#seed"/></svg>${it.p}</button>`;
+    return `<div class="skc${using?' on':''}">${skPrev(skTab,it)}<p>${it.n}</p>${btn}</div>`}).join('');
+  $('skin').classList.add('on');
+}
+document.querySelectorAll('.sktab').forEach(b=>b.onclick=()=>{skTab=b.dataset.k;openSkin()});
+$('skGrid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const it=SKINS[skTab].find(x=>x.id===b.dataset.id);
+  if(b.dataset.a==='buy'){if(bank<it.p){shake(b);return}bank-=it.p;save();rec.skin.own[skTab+':'+it.id]=1}
+  rec.skin.use[skTab]=it.id;saveRec();applySkins();openSkin()};
+$('bSkin').onclick=()=>{if(!ended&&!paused)$('bPause').click();openSkin()};
+$('skX').onclick=()=>$('skin').classList.remove('on');
+applySkins();
 /* ---------- 松果仓库与每日盲盒 ---------- */
 const RAR=[['普通','#b9a58c'],['稀有','#5fa8d3'],['史诗','#a66cd8'],['传说','#f5b041']];
 const RW=[.62,.27,.09,.02];
@@ -583,7 +648,7 @@ $('iScoop').onclick=()=>{if(paused||ended)return;
   inv.scoop--;save();hud();
   pile.sort((a,b)=>a.y-b.y);const gone=pile.splice(0,Math.ceil(pile.length/2));
   const b=cv.getBoundingClientRect();
-  gone.forEach((c,k)=>{const sz=c.r*2.5,el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','-60 -70 120 130');el.setAttribute('class','fly');el.style.cssText+=`width:${sz}px;height:${sz*1.08}px;left:0;top:0`;el.innerHTML=cone(1,1,false,0,0);document.body.appendChild(el);
+  gone.forEach((c,k)=>{const sz=c.r*2.5,el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','-60 -70 120 130');el.setAttribute('class','fly');el.style.cssText+=`width:${sz}px;height:${sz*1.08}px;left:0;top:0`;el.style.filter=CF;el.innerHTML=cone(1,1,false,0,0);document.body.appendChild(el);
     const x0=b.left+c.x-sz/2,y0=b.top+c.y-sz*.6,dir=k%2?1:-1;
     el.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x0+dir*(80+Math.random()*80)}px,${y0-140-Math.random()*60}px) rotate(${dir*200}deg)`,opacity:1,offset:.5},{transform:`translate(${x0+dir*(200+Math.random()*80)}px,${y0+60}px) rotate(${dir*400}deg)`,opacity:0}],{duration:700+k*25,easing:'ease-out'}).onfinish=()=>el.remove()});
   tip($('iScoop'),'铲子<small>铲走了 '+gone.length+' 颗松果</small>')};
