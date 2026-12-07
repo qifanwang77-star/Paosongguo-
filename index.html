@@ -983,9 +983,9 @@ function drawHome(now){
   hg.fillStyle='rgba(60,36,16,.15)';hg.beginPath();hg.ellipse(W2/2,y0+jh+2,jw*.46,6,0,0,7);hg.fill();
   rr2(x0,y0,jw,jh,rad);hg.fillStyle=JAR.g;hg.fill();
   // 一个循环约 32 秒：水涨上来 → 松果慢慢合拢到金色 → 水彻底退干 → 松果慢慢张开 → 完全张开后停一会儿 → 再涨水
-  const t=((now-hT0)/1000)%32,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
-  const lvl=t<4?ease(t/4):t<18?1:t<22?1-ease((t-18)/4):0;
-  const fi=t<4?0:t<16?23*ease((t-4)/12):t<22?23:23*(1-ease((t-22)/6));
+  const t=((now-hT0)/1000)%36,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  const lvl=t<4?ease(t/4):t<18?1:t<26?1-ease((t-18)/8):0;
+  const fi=t<4?0:t<16?23*ease((t-4)/12):t<26?23:23*(1-ease((t-26)/6));
   const wy=y0+jh*(1.03-.99*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
   for(let i=0;i<=24;i++){const x=x0+jw*i/24;hg.lineTo(x,wy+Math.sin(now/700+i*.7)*2.2*(.4+.6*lvl))}hg.lineTo(x0+jw,y0+jh);hg.lineTo(x0,y0+jh);hg.closePath();hg.fill();hg.globalAlpha=1;
   // 松果：张开时约占罐宽 3/4。水涨它就浮上去，水退它就掉下来，落地会歪、会弹一下
@@ -994,7 +994,9 @@ function drawHome(now){
   const inWater=HC.y>=flo-2&&wy<bot;
   if(inWater){HC.vy+=(-(HC.y-flo)*14-HC.vy*4)*dt;HC.va+=(-(HC.a-Math.sin(now/1300)*.18)*3-HC.va*2.5)*dt+Math.sin(now/470)*.25*dt}
   else HC.vy+=700*dt;
-  HC.y+=HC.vy*dt;HC.a+=HC.va*dt;
+  HC.va=Math.max(-2.5,Math.min(2.5,HC.va));HC.y+=HC.vy*dt;HC.a+=HC.va*dt;
+  const top=y0+L*.55+10;if(HC.y<top){HC.y=top;if(HC.vy<0)HC.vy=-HC.vy*.2}
+  const amax=.55;if(Math.abs(HC.a)>amax){HC.a=Math.sign(HC.a)*amax;HC.va*=-.3}
   if(HC.y>bot){const hit=HC.vy;HC.y=bot;if(hit>60){HC.vy=-hit*.28;HC.va+=(Math.random()-.5)*Math.min(5,hit/90);HC.rest=(Math.random()-.5)*.9}else HC.vy=0}
   if(HC.y>=bot-1&&!inWater){HC.va+=((HC.rest-HC.a)*9-HC.va*5)*dt}
   const cy=HC.y;
@@ -1013,7 +1015,7 @@ function drawHome(now){
 }
 hcv.addEventListener('pointerdown',e=>{e.preventDefault();const b=hcv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
   for(let k=0;k<12;k++)HB.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*30,r:2+Math.random()*5,v:50+Math.random()*80,ph:Math.random()*6});
-  hSq=1;HC.vy-=120;HC.va+=(x<hcv.clientWidth/2?1:-1)*(1+Math.random());SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
+  hSq=1;HC.vy=Math.max(-160,HC.vy-90);HC.va=Math.max(-2.5,Math.min(2.5,HC.va+(x<hcv.clientWidth/2?1:-1)*(.6+Math.random()*.6)));SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
 // 品种横条：首尾相接，可以一直滑
 const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
 const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
