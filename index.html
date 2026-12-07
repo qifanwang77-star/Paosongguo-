@@ -460,7 +460,8 @@ const SFX=(()=>{let ctx=null,on=rec.snd!==0;
   const buzz=ms=>{if(rec.vib===0)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
   return{get on(){return on},set on(v){on=v;rec.snd=v?1:0;saveRec();if(v)ac()},
     click:()=>tone(760,640,.05,'triangle',.05),
-    tick:()=>{const k=.97+Math.random()*.06;noise(.014,.22,3200*k,0,'highpass');tone(3150*k,3050*k,.045,'sine',.045);tone(4870*k,4790*k,.03,'sine',.025);tone(230*k,150,.03,'triangle',.07);buzz(3)},
+    tick:(z=1)=>{const k=.96+Math.random()*.08;noise(.012,.34,2600*k,0,'highpass');tone(1900*k,1250*k,.022,'square',.05*z);tone(3300*k,3200*k,.05,'sine',.05*z);tone(5100*k,5000*k,.03,'sine',.02*z);tone(190*k,120,.035,'triangle',.08*z)},
+    buzz,
     pick:()=>tone(420,640,.07,'sine',.1),
     plop:()=>{tone(620,150,.14,'sine',.22);noise(.08,.05,1800,.02)},
     bubble:()=>{for(let k=0;k<4;k++){const f=500+Math.random()*700;tone(f,f*1.6,.07,'sine',.07,k*.06+Math.random()*.03)}},
@@ -1056,14 +1057,18 @@ function drawStrip(keep){const st=$('hStrip'),one=CARDS().map(cardHTML).join('')
   updPick()}
 function hsWrap(){const st=$('hStrip'),w=hsN()*HP;let d=0;if(st.scrollLeft<w*.5)d=w;else if(st.scrollLeft>w*1.5)d=-w;if(d){st.scrollLeft+=d;if(HS.snap!=null)HS.snap+=d}}
 // 每有一张卡片经过中间就“咔嗒”一下
-function hsTick(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n;if(i!==HS.last){HS.last=i;SFX.tick()}}
+HS.pend=0;HS.tt=0;
+function hsTick(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n;
+  if(i!==HS.last){let d=Math.abs(i-HS.last);if(d>n/2)d=n-d;HS.pend=Math.min(4,HS.pend+d);HS.last=i}
+  const now=performance.now();if(HS.pend>0&&now-HS.tt>=34){const gap=now-HS.tt;HS.pend--;HS.tt=now;SFX.tick(gap<60?.8:1);if(gap>70)SFX.buzz(4)}}
+setInterval(()=>{if(HS.pend>0)hsTick()},17);
 function hsSelect(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n,sp=CARDS()[i];
   if(sp.id!=='plain'&&!rec.bag[sp.id]){hsLock=sp.id;updPick();return}
   hsLock=null;const want=sp.id==='plain'?'plain':'sp_'+sp.id;
   if(rec.skin.use.cone!==want){rec.skin.use.cone=want;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick()}
 function hsGlide(){cancelAnimationFrame(HS.raf);let last=performance.now();
   const step=now=>{const dt=Math.min(40,now-last);last=now;const st=$('hStrip');
-    if(HS.snap==null){st.scrollLeft+=HS.v*dt;HS.v*=Math.pow(.962,dt/16);if(Math.abs(HS.v)<.22)HS.snap=hsAt(hsIdx(st.scrollLeft+HS.v*40))}
+    if(HS.snap==null){st.scrollLeft+=HS.v*dt;HS.v*=Math.pow(.983,dt/16);if(Math.abs(HS.v)<.2)HS.snap=hsAt(hsIdx(st.scrollLeft+HS.v*40))}
     hsWrap();
     if(HS.snap!=null){const d=HS.snap-st.scrollLeft;st.scrollLeft+=d*Math.min(1,dt*.016);if(Math.abs(d)<1.5||Math.abs(HS.snap-st.scrollLeft)<1.5){st.scrollLeft=HS.snap;HS.snap=null;HS.v=0;hsTick();hsSelect();return}}
     hsTick();HS.raf=requestAnimationFrame(step)};
