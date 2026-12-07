@@ -333,7 +333,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="skBank">0</span></div>
   <div class="sktabs"><button class="sktab" data-k="theme">配色</button><button class="sktab" data-k="jar">罐子</button><button class="sktab" data-k="cone">松果</button></div>
   <div class="skgrid" id="skGrid"></div><div class="go"><button id="skX">关闭</button></div></div></div>
-<div class="ov" id="bag"><div class="card bcard"><h2>背包</h2><div class="baginv" id="bagInv"></div><p class="bh" style="text-align:left;margin:8px 2px 4px;font-size:14px;opacity:.65">松果品种 <span id="bagN"></span></p><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 3 关可以领盲盒（完美通关、困难模式通关还能多领）；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
+<div class="ov" id="bag"><div class="card bcard"><h2>背包</h2><div class="baginv" id="bagInv"></div><p class="bh" style="text-align:left;margin:8px 2px 4px;font-size:14px;opacity:.65">松果品种 <span id="bagN"></span></p><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 3 关可以领盲盒（完美通关、地狱模式完美通关还能多领）；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
   <defs><radialGradient id="sun" cx="50%" cy="22%" r="80%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd97a"/><stop offset="1" stop-color="#f6b25a"/></radialGradient></defs>
@@ -794,7 +794,7 @@ function enterEndless(){
    rec.gEarn=Math.max(rec.gEarn||0,1+(clean?1:0)+(hard?1:0));
    if(clean)rec.nPerfClear=(rec.nPerfClear||0)+1;if(hard)rec.nHardClear=(rec.nHardClear||0)+1;
    const lvB=hard?2:clean?1:0;if(rec.badgeDay!==d){rec.badgeDay=d;rec.badgeLv=0}if(lvB>rec.badgeLv){rec.badgeLv=lvB;rec.wear=hard?'h':'p'}
-   RUNB=lvB;if(lvB)setTimeout(()=>phaseToast(hard?'困难模式通关！':'完美通关！'),2300)}
+   RUNB=lvB;if(lvB)setTimeout(()=>phaseToast(hard?'地狱模式完美通关！':'完美通关！'),2300)}
   saveRec();left=ENDLESS;
   pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});$('iHeat').classList.add('on');
   ended=true;banner(()=>{ended=false},'通关！','无尽模式 · 火炉全开');
@@ -807,7 +807,7 @@ function finishRun(){
   $('ovT').textContent=newAll?'新纪录！':'本次成绩';$('stars').innerHTML='';$('ovN').textContent=got;
   const ri=$('runInfo');ri.style.display='';
   ri.innerHTML=`<span>无尽模式 <b>+${got-need()}</b></span><span>今日最佳 <b>${rec.dayBest}</b>${newDay?' ↑':''}</span><span>历史最佳 <b>${rec.best}</b>${newAll?' ↑':''}</span>`;
-  upGift();if(RUNB)ri.innerHTML+=`<span><svg style="width:20px;height:20px;vertical-align:-4px"><use href="#${RUNB===2?'icMedalH':'icMedalP'}"/></svg> ${RUNB===2?'困难模式通关':'完美通关'}</span>`;
+  upGift();if(RUNB)ri.innerHTML+=`<span><svg style="width:20px;height:20px;vertical-align:-4px"><use href="#${RUNB===2?'icMedalH':'icMedalP'}"/></svg> ${RUNB===2?'地狱模式完美通关':'完美通关'}</span>`;
   $('ovGo').innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#retry"/></svg>再来一次</span>`;$('ovGo').setAttribute('aria-label','再来一次');
   shop();celebrate(()=>$('ov').classList.add('on'));
 }
@@ -925,7 +925,7 @@ $('gOk').onclick=()=>{$('gift').classList.remove('on');openBag()};
 $('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins();if(homeReady)drawStrip(false)}$('gift').classList.remove('on')};
 function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
-    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天首次通关第 3 关领 1 个盲盒；不看广告通关（完美通关）再领 1 个；困难模式通关再领 1 个。无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
+    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天首次通关第 3 关领 1 个盲盒；不看广告通关（完美通关）再领 1 个；地狱模式完美通关再领 1 个。无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(pick){$('probT').innerHTML=probHTML();
   $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${chPct(x.id,rec.ch[x.id])}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>${Object.keys(rec.trials).filter(k=>trN(k)>0).length?`<p class="bh">攒下的试用次数</p><div class="binv">${Object.keys(rec.trials).filter(k=>trN(k)>0).map(k=>`<span>${SPEC.find(x=>x.id===k).n} ×${trN(k)}</span>`).join('')}</div>`:''}`;
   {const ex=r=>{const cost=FRAG[r],left=SPEC.filter(x=>x.r===r&&!rec.bag[x.id]);return `<button class="skb" data-ex="${r}" style="width:auto;padding:0 10px;height:30px;font-size:13px" ${rec.frag<cost||!left.length?'disabled':''}>${cost} 片换${RAR[r][0]}试用</button>`};
@@ -1166,9 +1166,9 @@ $('ovHome').onclick=()=>showHome();
 $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')};
 function medalHTML(){const d=today(),lvB=rec.badgeDay===d?rec.badgeLv||0:0;
   const m=(k,ic,name,n,ok)=>`<div class="md${ok?'':' off'}"><svg><use href="#${ic}"/></svg><b>${name}</b>累计 ${n} 次${ok?`<button class="skb" data-wear="${k}" ${rec.wear===k?'style="background:var(--amber)"':''}>${rec.wear===k?'佩戴中':'佩戴'}</button>`:'<br><small style="opacity:.6">今天还没拿到</small>'}</div>`;
-  return `<div class="medals">${m('p','icMedalP','完美通关',rec.nPerfClear||0,lvB>=1)}${m('h','icMedalH','困难模式通关',rec.nHardClear||0,lvB>=2)}</div><p class="nt" style="margin:0 2px 8px">完美通关：不看任何广告通关第 3 关。困难模式：用原色松果，不买道具松果、不用道具、不看广告通关。徽章当天有效，每天首次拿到还多送一个盲盒。</p>`}
+  return `<div class="medals">${m('p','icMedalP','完美通关',rec.nPerfClear||0,lvB>=1)}${m('h','icMedalH','地狱模式完美通关',rec.nHardClear||0,lvB>=2)}</div><p class="nt" style="margin:0 2px 8px">完美通关：不看任何广告通关第 3 关。地狱模式完美通关：在完美通关的基础上，用原色松果，不买道具松果、不用道具。徽章当天有效，每天首次拿到还多送一个盲盒。</p>`}
 function upBadge(){const d=today(),lvB=rec.badgeDay===d?rec.badgeLv||0:0,w=rec.wear==='h'&&lvB>=2?'h':rec.wear==='p'&&lvB>=1?'p':null;
-  $('hBadge').innerHTML=w?`<span><svg><use href="#${w==='h'?'icMedalH':'icMedalP'}"/></svg>今日${w==='h'?'困难模式通关':'完美通关'}</span>`:''}
+  $('hBadge').innerHTML=w?`<span><svg><use href="#${w==='h'?'icMedalH':'icMedalP'}"/></svg>今日${w==='h'?'地狱模式完美通关':'完美通关'}</span>`:''}
 function recHTML(){const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=SPEC.filter(x=>rec.bag[x.id]).length;
   const tile=(ic,v,l,vb)=>`<div class="st"><svg${vb?` viewBox="${vb}"`:''}><use href="#${ic}"/></svg><b>${v}</b><small>${l}</small></div>`;
   return `<div class="sthero"><svg><use href="#icTrophy"/></svg><div><small>历史最佳</small><b>${rec.best||0}</b></div><div><small>今日最佳</small><b>${rec.dayKey===d?rec.dayBest||0:0}</b></div></div>
