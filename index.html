@@ -77,7 +77,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 
 <style>
 .bottom{display:flex;flex-direction:column;min-height:0;gap:6px;padding-top:4px}
-.pots{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+.pots{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px 8px;min-height:0}
 .pot{position:relative;min-height:0;cursor:pointer}
 .pot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pot.armed svg{filter:drop-shadow(0 0 6px #7fd0f2)}
@@ -129,8 +129,15 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .go{display:flex;gap:8px}
 .go button{flex:1;height:56px;border-radius:18px;background:var(--pine);color:var(--card);display:grid;place-items:center;box-shadow:0 4px 0 #2a4a34;box-shadow:0 4px 0 color-mix(in srgb,var(--pine) 60%,#000)}
 .go button svg{width:28px;height:28px}
+#ovGo{flex:1.6}
 .go .alt{background:var(--sky);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;box-shadow:0 4px 0 rgba(80,50,20,.18)}
 .go button:disabled{opacity:.35}
+.lvb{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;background:rgba(58,39,23,.35)}
+.lvb.on{display:flex}
+.lvt{font-size:84px;line-height:1;letter-spacing:.06em;color:#fff;-webkit-text-stroke:8px #3a2717;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(58,39,23,.4));animation:lvIn .6s cubic-bezier(.2,1.6,.4,1) both}
+.lvs{font-size:38px;color:#ffd23f;-webkit-text-stroke:6px #3a2717;paint-order:stroke fill;transform:rotate(-6deg);animation:lvIn .6s cubic-bezier(.2,1.6,.4,1) .35s both,beat .5s ease-in-out 1s 3}
+.lvs.hot{color:#ff5a3c;font-size:46px}
+@keyframes lvIn{from{opacity:0;transform:scale(.2) rotate(-6deg)}}
 .winfx{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;display:none;place-items:center;pointer-events:none}
 .winfx.on{display:grid}
 .winfx>.wg,.winfx>.wt{grid-area:1/1}
@@ -167,6 +174,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
+<div class="lvb" id="lvb" aria-live="polite"><div class="lvt" id="lvt">第 1 关</div><div class="lvs" id="lvs"></div></div>
 <div class="winfx" id="winfx" aria-hidden="true"><div class="wr"></div><div class="wg"></div><div class="wt">胜利！</div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
@@ -206,10 +214,12 @@ let pile=[],drop=0,fullT=0,dbl=false;
 try{bank=+localStorage.getItem('psg3_bank')||0;const v=JSON.parse(localStorage.getItem('psg3_inv')||'null');if(v)inv=v}catch(e){}
 const save=()=>{try{localStorage.setItem('psg3_bank',bank);localStorage.setItem('psg3_inv',JSON.stringify(inv))}catch(e){}};
 // 目标松子：按“几乎全完美”模拟结果的约 80% 设定，只允许失误一两次（第 1 关放宽）
-const NEED=[0,20,40,50,62,75,88,100];
-const need=()=>lv<NEED.length?NEED[lv]:100+13*(lv-7), limit=()=>150+lv*30, maxSize=()=>Math.min(3,Math.floor((lv+1)/2));
+// 第 1 关热身；第 2 关起 6 个泡水罐、松果狂掉、目标翻四倍（按模拟“熟练玩家”约 85% 设定）
+const NEED=[0,20,80,95,110,125,140,155];
+const need=()=>lv<NEED.length?NEED[lv]:155+15*(lv-7), limit=()=>150+lv*30, maxSize=()=>Math.min(3,Math.floor((lv+1)/2));
 // 掉落间隔（游戏秒）：第 1 关很慢，第 2 关陡增，之后慢慢变快
-const DROP=[0,16,11,10.5,10,9.5,9,8.5];
+const DROP=[0,16,4,3.8,3.6,3.4,3.2,3];
+const nPots=()=>lv===1?3:6;
 const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)];
 const grade=c=>{const d=c.e-SIZES[c.z].T;return d<W.ok?0:d<W.good?1:d<W.perf?2:d<=W.perfEnd?3:d<=W.over?4:5};
 
@@ -319,7 +329,7 @@ function potSVG(p,now){
   return `<svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><ellipse cx="50" cy="146" rx="36" ry="4" fill="#3c2410" opacity=".18"/>${jar}${coneS}${water}${ring}${shine}${front}</svg>`;
 }
 function buildPots(){
-  pots=Array.from({length:3},(_,i)=>({i,c:null}));
+  pots=Array.from({length:nPots()},(_,i)=>({i,c:null}));
   $('pots').innerHTML=pots.map(p=>`<div class="pot" role="button" tabindex="0" aria-label="泡水罐 ${p.i+1}" id="p${p.i}"></div>`).join('');
   pots.forEach(p=>{p.el=$('p'+p.i);p.el.addEventListener('pointerdown',e=>{e.preventDefault();tapPot(p)});p.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapPot(p)}})});
 }
@@ -372,7 +382,7 @@ function finish(w,why){
   $('ovT').textContent=w?'过关！':why==='full'?'罐子满了':'时间到';
   const r=got/need();$('stars').innerHTML=w?[1,2,3].map(k=>`<svg viewBox="0 0 20 20" style="opacity:${k===1||r>=1.15&&k===2||r>=1.35?1:.2}"><path d="M10 1l2.7 5.6 6.1.9-4.4 4.3 1 6.1L10 15l-5.4 2.9 1-6.1L1.2 7.5l6.1-.9z" fill="var(--amber)"/></svg>`).join(''):'';
   $('ovN').textContent=w?got:`${got} / ${need()}`;
-  $('ovGo').innerHTML=`<svg><use href="#${w?'play':'retry'}"/></svg>`;$('ovGo').setAttribute('aria-label',w?'下一关':'重来');
+  $('ovGo').innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#${w?'play':'retry'}"/></svg>${w?'下一关':'重来'}</span>`;$('ovGo').setAttribute('aria-label',w?'下一关':'重来');
   shop();
   if(w){$('ovT').textContent='胜利！';celebrate(()=>$('ov').classList.add('on'))}else $('ov').classList.add('on');
 }
@@ -424,8 +434,14 @@ $('aTime').onclick=()=>ad(()=>{inv.time++;save();hud();shop()});
 const resume=()=>{ended=false;fullT=0;$('ov').classList.remove('on');hud()};
 $('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=20*speed;save();resume()};
 $('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=30*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
-function start(next){if(next)lv++;dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
-  $('ov').classList.remove('on');hud();for(let k=0;k<4;k++)setTimeout(spawn,k*180)}
+const SUB={1:'先热热身',2:'难度飙升！'};
+function banner(done){
+  $('lvt').textContent=`第 ${lv} 关`;const sb=$('lvs');sb.textContent=SUB[lv]||(lv>2?'更难了！':'');sb.classList.toggle('hot',lv>=2);
+  const b=$('lvb');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+  setTimeout(()=>{b.classList.remove('on');done()},lv===2?2200:1500);
+}
+function start(next){if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
+  $('ov').classList.remove('on');hud();ended=true;banner(()=>{ended=false;for(let k=0;k<4;k++)setTimeout(spawn,k*180)})}
 $('ovGo').onclick=()=>start(win);
 $('ovDbl').onclick=()=>{if(dbl)return;ad(()=>{dbl=true;bank+=got;save();$('ovN').textContent=got*2;bump($('ovN'));shop()})};
 
@@ -456,7 +472,7 @@ function loop(now){
   pots.forEach(p=>{p.el.innerHTML=potSVG(p,now)});
   requestAnimationFrame(loop);
 }
-size();buildPots();start(false);requestAnimationFrame(loop);
+size();start(false);requestAnimationFrame(loop);
 }
 </script>
 </body>
