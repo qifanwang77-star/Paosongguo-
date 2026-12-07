@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>泡松果</title>
+<title>天天泡松果</title>
 <style>
 /* VOICE: 安静、呆萌、几乎无字的摸鱼小游戏
    IDEA: 窗边木桌上的一只大玻璃罐（松果仓）和三只小玻璃罐（泡水罐）
@@ -45,7 +45,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 <style>
 .head{display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0}
 .trow{display:flex;align-items:center;gap:8px}
-.logo{flex:1;margin:0;text-align:center;font-weight:400;font-size:clamp(32px,10.5vw,60px);white-space:nowrap;line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 3px 0 var(--card),0 6px 14px rgba(80,50,20,.18)}
+.logo{flex:1;margin:0;text-align:center;font-weight:400;font-size:clamp(24px,7.6vw,46px);white-space:nowrap;line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 3px 0 var(--card),0 6px 14px rgba(80,50,20,.18)}
 .round{width:42px;height:42px;border-radius:14px;background:var(--card);padding:11px;box-shadow:0 2px 0 rgba(80,50,20,.2);flex:none}
 .round.ghost{opacity:.6}.round.ghost[aria-pressed=true]{opacity:1}
 .trow .round+.round{margin-left:-2px}
@@ -62,7 +62,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 <div class="head">
   <div class="trow">
     <div class="lv" id="lv" aria-label="关卡">1</div>
-    <h1 class="logo">泡松果</h1>
+    <h1 class="logo">天天泡松果</h1>
     <button class="round" id="bSkin" aria-label="装扮"><svg class="ico"><use href="#brush"/></svg></button>
     <button class="round" id="bBag" aria-label="松果仓库"><svg class="ico"><use href="#box"/></svg></button>
     <button class="round" id="bPause" aria-label="暂停"><svg class="ico"><use href="#pause"/></svg></button>
@@ -192,6 +192,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px;max-height:56vh;overflow:auto}
 .bc{background:var(--sky);border-radius:14px;padding:6px 4px;box-shadow:inset 0 0 0 2.5px var(--rc);text-align:center}.bc svg{width:100%;height:76px}.bc p{margin:0;font-size:15px}.bc small{font-size:12px;color:var(--rc)}.bc.no{box-shadow:inset 0 0 0 2px rgba(120,100,80,.2)}.bc.no small{color:#9a968a}
 .bnote{margin:8px 0 0;font-size:13px;opacity:.6}
+.prob{text-align:left;font-size:13px;background:var(--sky);border-radius:12px;padding:6px 10px;margin:0 0 10px}.prob summary{cursor:pointer;font-size:14px}.prob p{margin:4px 0;line-height:1.4}.prob .pn{opacity:.65}
 .bc{position:relative}.fxb{position:absolute;top:5px;right:5px;font-style:normal;font-size:11px;background:#ff8a3d;color:#fff;border-radius:8px;padding:0 5px}.bc em{display:block;font-style:normal;font-size:11px;line-height:1.3;opacity:.75;margin-top:2px}
 .gfx{font-size:14px!important;color:#b3471f;opacity:1!important;background:#ffe9d4;border-radius:10px;padding:4px 10px;margin-top:4px!important}
 .boomfx{position:fixed;z-index:9;pointer-events:none;width:var(--R);height:var(--R);margin:calc(var(--R)/-2) 0 0 calc(var(--R)/-2);border-radius:50%;background:radial-gradient(circle,#fff6b0 0 20%,#ffb13d 40%,rgba(255,90,40,.5) 60%,transparent 70%);animation:boom .55s ease-out forwards}
@@ -244,7 +245,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="skBank">0</span></div>
   <div class="sktabs"><button class="sktab" data-k="theme">配色</button><button class="sktab" data-k="jar">罐子</button><button class="sktab" data-k="cone">松果</button></div>
   <div class="skgrid" id="skGrid"></div><div class="go"><button id="skX">关闭</button></div></div></div>
-<div class="ov" id="bag"><div class="card bcard"><h2>松果仓库 <small id="bagN"></small></h2><div class="bgrid" id="bagGrid"></div><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 2 关可以领一个盲盒；开到的松果在“装扮 › 松果”里能直接换上。</p></div></div>
+<div class="ov" id="bag"><div class="card bcard"><h2>松果仓库 <small id="bagN"></small></h2><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 2 关可以领一个盲盒；开到的松果在“装扮 › 松果”里能直接换上。</p></div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
   <defs><radialGradient id="sun" cx="50%" cy="22%" r="80%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd97a"/><stop offset="1" stop-color="#f6b25a"/></radialGradient></defs>
@@ -681,7 +682,10 @@ $('ovGift').onclick=()=>{
 let lastSpec=null;
 $('gOk').onclick=()=>{$('gift').classList.remove('on');openBag()};
 $('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins()}$('gift').classList.remove('on')};
-function openBag(){
+function probHTML(){
+  return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
+    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费；开出的松果只用于收集和外观。</p>'}
+function openBag(){$('probT').innerHTML=probHTML();
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
   $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}</small></div>`}).join('');
   $('bag').classList.add('on');
