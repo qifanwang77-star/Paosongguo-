@@ -344,7 +344,7 @@ im.onload=()=>{try{FR=[];for(let i=0;i<CFN;i++){const o=document.createElement('
 im.onerror=done;im.src=CSHEET;setTimeout(done,2500)})();
 // 染色：用“颜色”混合把整颗松果染成指定颜色（保留明暗），按需生成并缓存
 const TC={};
-function frameC(lk,i){if(!FR)return null;i=Math.max(0,Math.min(CFN-1,i|0));if(!lk||!lk.c)return FR[i];
+function frameC(lk,i){if(!FR)return null;i=Math.max(0,Math.min(CFN-1,i|0));if(!lk||!lk.c||lk.a<=0)return FR[i];
   const k=lk.c+'|'+lk.a+'|'+i;if(TC[k])return TC[k];
   const f=FR[i],o=document.createElement('canvas');o.width=CFW;o.height=CFH;const g=o.getContext('2d');g.drawImage(f,0,0);
   g.globalCompositeOperation='color';g.globalAlpha=lk.a;g.fillStyle=lk.c;g.fillRect(0,0,CFW,CFH);
@@ -360,8 +360,16 @@ function coneIdx(c){const S=SIZES[c.z],e=c.e,d=e-S.T,seg=(x,a,b,i0,i1)=>i0+(i1-i
   if(d<=W.perfEnd)return 23;                        // 完美：亮金（故意跳一下，更醒目）
   if(d<=W.over)return seg(d,W.perfEnd,W.over,24,28);// 泡过了：棕黄
   return seg(d,W.over,W.over+1.5,28,31)}            // 泡坏了：焦黑
-function drawFrames(g,lk,fi,x,y,w,h){const i0=Math.floor(fi),t=fi-i0,a=frameC(lk,i0);if(!a)return;
-  g.drawImage(a,x,y,w,h);if(t>.02&&i0+1<CFN){g.globalAlpha=t;g.drawImage(frameC(lk,i0+1),x,y,w,h);g.globalAlpha=1}}
+const lkAt=(lk,i)=>lk&&lk.pa!=null&&i===23?{c:lk.c,a:lk.pa}:lk;
+function drawFrames(g,lk,fi,x,y,w,h){const i0=Math.floor(fi),t=fi-i0,a=frameC(lkAt(lk,i0),i0);if(!a)return;
+  g.drawImage(a,x,y,w,h);if(t>.02&&i0+1<CFN){g.globalAlpha=t;g.drawImage(frameC(lkAt(lk,i0+1),i0+1),x,y,w,h);g.globalAlpha=1}}
+/* 泡水变色的“清晰度”是品种的隐藏加成：越稀有，变色越鲜明，越好掐点
+   0 较淡：整体偏品种色，完美时只是亮一下      1 清楚：完美时明显发金，有小光晕
+   2 鲜明：原色全程变化，完美变亮金 + 光晕      3 超鲜明：再加“快到了”预警光圈和完美瞬间闪光 */
+const VISN=['变色较淡','变色清楚，完美时发金','变色鲜明，完美时变亮金','变色超鲜明，完美前会闪光预警'];
+const VISL=[{a:.62,pa:.5,h:0},{a:.42,pa:.12,h:.5},{a:.14,pa:0,h:1},{a:.1,pa:0,h:1.25}];
+const PLAIN='#9c7b55';
+function vis(){if(lv===1)return 2;const cc=cur('cone');return cc.spec?cc.spec.r:0}
 // 菜单、飞行动画里用的松果小图
 function coneTag(lk,o={}){const u=frameURL(lk,o.i||0);if(!u)return `<svg viewBox="-60 -70 120 130">${cone(1,1,false,0,0)}</svg>`;
   const sx=o.sx||1,sy=o.sy||1,b=o.badge?`<circle cx="${CFW*.8}" cy="${CFH*.22}" r="${CFW*.17}" fill="#fff" stroke="${o.bc}" stroke-width="7"/><text x="${CFW*.8}" y="${CFH*.22}" font-size="${CFW*.2}" text-anchor="middle" dominant-baseline="central">${o.badge}</text>`:'';
@@ -464,9 +472,14 @@ function potSVG(p,now){
     const age=(now-c.t0)/380,dy=age<1?-50*(1-age)*(1-age):0,bob=frozen?0:Math.sin(now/650+p.i*2)*1.2;
     const sc=.42+c.z*.07,cy0=80+bob+dy,fi=coneIdx(c);
     // 罐子里一律用原色帧，颜色只表示泡到哪了；道具松果（金松果）靠光边和图标认出来
-    const lk=null;
+    // 每个品种泡水时按自己的颜色变化；稀有度越高变色越鲜明（金松果道具一律用原色，靠光边和图标认）
+    const V=vis(),VL=VISL[V],lk=c.sp?null:{c:(LOOK&&LOOK.c)||PLAIN,a:VL.a,pa:VL.pa};
     p.g={fi,cy0,sc,lk,glow:c.sp?spX(c.sp).c:null,badge:c.sp?spX(c.sp).ic:null};
-    if(fi===23)back+=`<defs><radialGradient id="gh${p.i}"><stop offset="0" stop-color="#fff3a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc83d" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="${cy0-4}" r="${30+3*Math.sin(now/120)}" fill="url(#gh${p.i})" opacity="${.75+.25*Math.sin(now/120)}"/>`;
+    const hs=c.sp?1:VL.h;
+    if(fi===23&&hs>0)back+=`<defs><radialGradient id="gh${p.i}"><stop offset="0" stop-color="#fff3a8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffc83d" stop-opacity=".55"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="${cy0-4}" r="${(30+3*Math.sin(now/120))*Math.min(1.15,.75+hs*.25)}" fill="url(#gh${p.i})" opacity="${Math.min(1,(.75+.25*Math.sin(now/120))*hs)}"/>`;
+    if(!c.sp&&V===3){const pre=W.perf-d;
+      if(pre>0&&pre<.7){const k=1-pre/.7,ph=(now/260)%1;back+=`<circle cx="50" cy="${cy0-4}" r="${22+ph*16}" fill="none" stroke="#ffd23f" stroke-width="${2.5*(1-ph)+.5}" opacity="${(.35+.6*k)*(1-ph)}"/>`}
+      if(d>=W.perf&&d<W.perf+.14)front+=`<circle cx="50" cy="${cy0-4}" r="34" fill="#fffbe0" opacity="${.85*(1-(d-W.perf)/.14)}"/>`}
     // 计时圈：围着松果的一圈，清楚显示进度与完美区间
     const tot=S.T+W.over,R=33,C=2*Math.PI*R,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
     const arc=(a,b,col,w)=>`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`;
@@ -707,7 +720,7 @@ function openSkin(){
     if(it.spec&&!own)return `<div class="skc no">${skPrev(skTab,it)}<p>？？？</p><span class="using" style="color:#9a968a">盲盒获得</span></div>`;
     const tag=it.spec?`<small class="rt" style="background:${RAR[it.spec.r][1]}">${RAR[it.spec.r][0]}</small>`:'';
     const btn=using?'<span class="using">使用中</span>':own?`<button class="skb" data-a="use" data-id="${it.id}">使用</button>`:`<button class="skb buyb" data-a="buy" data-id="${it.id}" ${bank<it.p?'disabled':''}><svg viewBox="0 0 20 28"><use href="#seed"/></svg>${it.p}</button>`;
-    return `<div class="skc${using?' on':''}">${tag}${skPrev(skTab,it)}<p>${it.n}</p>${it.spec?`<em>${it.spec.e}</em>`:''}${btn}</div>`}).join('');
+    return `<div class="skc${using?' on':''}">${tag}${skPrev(skTab,it)}<p>${it.n}</p>${it.spec?`<em>${it.spec.e}<br>🎨 ${VISN[it.spec.r]}</em>`:skTab==='cone'?`<em>🎨 ${VISN[0]}</em>`:''}${btn}</div>`}).join('');
   $('skin').classList.add('on');
 }
 document.querySelectorAll('.sktab').forEach(b=>b.onclick=()=>{skTab=b.dataset.k;openSkin()});
@@ -759,7 +772,7 @@ $('ovGift').onclick=()=>{
   const box=$('gBox');box.getAnimations().forEach(a=>a.cancel());
   box.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-10deg) scale(1.05)'},{transform:'rotate(10deg) scale(1.1)'},{transform:'scale(1.25)'}],{duration:1300,easing:'ease-in'}).onfinish=()=>{
     box.style.display='none';const o=$('gOut');o.style.display='';const [rn,rc]=RAR[sp.r];
-    o.style.setProperty('--rc',rc);$('gCone').innerHTML=specSVG(sp);$('gRar').textContent=rn+(sp.r>=2?'！':'');$('gName').textContent=sp.n;$('gDesc').textContent=sp.d;$('gFx').textContent='出战效果：'+sp.e;$('gFx').style.display='';$('gNew').textContent=rec.bag[sp.id]===1?'新收集！':`已有 ${rec.bag[sp.id]} 个`;
+    o.style.setProperty('--rc',rc);$('gCone').innerHTML=specSVG(sp);$('gRar').textContent=rn+(sp.r>=2?'！':'');$('gName').textContent=sp.n;$('gDesc').textContent=sp.d;$('gFx').innerHTML='出战效果：'+sp.e+'<br>🎨 '+VISN[sp.r];$('gFx').style.display='';$('gNew').textContent=rec.bag[sp.id]===1?'新收集！':`已有 ${rec.bag[sp.id]} 个`;
     if(sp.r>=1)confetti();
   };
 };
@@ -768,10 +781,10 @@ $('gOk').onclick=()=>{$('gift').classList.remove('on');openBag()};
 $('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins()}$('gift').classList.remove('on')};
 function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
-    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。</p>'}
+    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(){$('probT').innerHTML=probHTML();
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
-  $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}</em>`:''}</div>`}).join('');
+  $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}<br>🎨 ${VISN[sp.r]}</em>`:''}</div>`}).join('');
   $('bag').classList.add('on');
 }
 $('bBag').onclick=()=>{if(!ended&&!paused)$('bPause').click();openBag()};
