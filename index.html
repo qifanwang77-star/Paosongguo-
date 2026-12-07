@@ -344,6 +344,8 @@ function tapPot(p){
   if(gain){got+=gain;bank+=gain;save();flySeeds(p,gain)}
   pop(p,g,gain,g===3?combo:0);
   setTimeout(hud,500);
+  // 第 1 关：攒够目标立刻过关；第 2 关起玩到时间结束
+  if(lv===1&&got>=need())setTimeout(()=>finish(true),700);
 }
 
 /* ---------- 反馈 ---------- */
