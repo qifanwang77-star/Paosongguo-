@@ -213,6 +213,53 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .rays{transform-box:view-box;transform-origin:180px 105px;animation:spin 18s linear infinite}
 #aBody{transform-box:fill-box;transform-origin:50% 100%}@keyframes spin{to{transform:rotate(360deg)}}
 </style>
+<style>
+.home{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;gap:8px;background:radial-gradient(120% 70% at 80% 0%,var(--sky),var(--sky2));padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.home.on{display:flex}
+.home>*{width:100%;max-width:460px}
+.htop{display:flex;justify-content:flex-end}
+.htitle{margin:0;text-align:center;font-weight:400;font-size:clamp(40px,12vw,58px);line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 4px 0 var(--card),0 8px 18px rgba(80,50,20,.2)}
+.hsub{margin:0;text-align:center;font-size:17px;color:var(--wood2)}
+.hjar{position:relative;flex:1;min-height:150px}
+.hjar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
+.htap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:15px;color:var(--wood2);background:var(--card);border-radius:99px;padding:2px 12px;pointer-events:none;animation:beat 1.4s ease-in-out infinite;transition:opacity .4s}
+.hbtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hbtns button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--wood2)}
+.hbtns i{display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--card);box-shadow:0 3px 0 rgba(80,50,20,.2);font-style:normal;font-size:24px}
+.hstrip{display:flex;gap:10px;overflow-x:auto;padding:12px 4px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hstrip::-webkit-scrollbar{display:none}
+.hc{flex:none;width:84px;height:106px;border-radius:18px;background:var(--card);border:3px solid #e2d3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:6px 4px;transition:transform .15s}
+.hc[style*="--rc"]{border-color:var(--rc);background:#fff8ea;background:color-mix(in srgb,var(--rc) 16%,var(--card))}
+.hc svg{width:64px;height:62px;flex:none}.hc b{font-weight:400;font-size:13px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.hc.lock{background:#d9d5ce;border-color:#bdb8af;color:#8a857c}
+.hc.lock i{position:absolute;top:24px;left:0;right:0;font-style:normal;font-size:30px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+.hc.on{box-shadow:0 0 0 3px var(--amber),0 4px 0 rgba(80,50,20,.2);transform:translateY(-4px)}
+.hc em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;background:var(--amber);color:#fff;border-radius:8px;padding:0 7px;white-space:nowrap}
+.hpick{margin:0;text-align:center;font-size:14px;line-height:1.35;min-height:38px;color:var(--ink);opacity:.85}
+.hgo{height:60px;border-radius:20px;background:var(--pine);color:var(--card);font-size:24px;box-shadow:0 5px 0 #2a4a34;box-shadow:0 5px 0 color-mix(in srgb,var(--pine) 60%,#000)}
+.infob{text-align:left;font-size:16px;margin:8px 0 14px}
+.infob .rk{display:flex;align-items:center;gap:10px;background:var(--sky);border-radius:14px;padding:10px 12px;margin:6px 0}
+.infob .rk b{font-weight:400;font-size:22px;color:var(--pine);margin-left:auto}
+.infob .rk span{font-size:20px;width:26px;text-align:center}
+.infob .nt{font-size:13px;opacity:.6;margin:8px 2px 0}
+.pips{display:flex;gap:3px;margin-top:4px;align-items:center}.pips i{width:10px;height:10px;border-radius:50%;background:rgba(58,39,23,.15)}.pips i.on{background:var(--c)}.pips span{font-size:12px;margin-left:4px;color:var(--pine)}
+.baginv{text-align:left;margin:4px 0 2px}.baginv .bh{margin:8px 2px 4px;font-size:14px;opacity:.65}
+.binv{display:flex;flex-wrap:wrap;gap:6px}.binv span{display:flex;align-items:center;gap:4px;background:var(--sky);border-radius:10px;padding:4px 8px;font-size:14px}.binv svg{width:18px;height:18px}
+#ovHome{flex:.55;font-size:24px}
+</style>
+<div class="home" id="home" aria-label="主界面">
+  <div class="htop"><button class="round" id="hSnd" aria-label="声音开关" style="padding:0;font-size:20px">🔊</button></div>
+  <h1 class="htitle">天天泡松果</h1>
+  <p class="hsub">今天你泡松果了吗？</p>
+  <div class="hjar"><canvas id="hcv" aria-label="罐子里泡着的松果，点一点会冒泡泡"></canvas><span class="htap" id="hTap">点点我</span></div>
+  <div class="hbtns">
+    <button data-h="rank"><i>🏆</i>排行榜</button><button data-h="rec"><i>📜</i>记录</button><button data-h="shop"><i>🛒</i>商店</button><button data-h="bag"><i>📦</i>仓库</button><button data-h="skin"><i>🎨</i>装扮</button>
+  </div>
+  <div class="hstrip" id="hStrip" aria-label="选择出战的松果品种"></div>
+  <p class="hpick" id="hPick"></p>
+  <button class="hgo" id="hGo">开始泡松果</button>
+</div>
+<div class="ov" id="info"><div class="card bcard"><h2 id="infoT"></h2><div id="infoB" class="infob"></div><div class="go"><button id="infoX">关闭</button></div></div></div>
 <div class="ov" id="ov"><div class="card">
   <h2 id="ovT"></h2>
   <div class="stars" id="stars"></div>
@@ -233,6 +280,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <button class="alt" id="ovAd">看广告复活</button>
     <button class="alt" id="ovDbl">看广告 松子×2</button>
     <button class="alt" id="ovMore"><svg width="22" height="22" style="color:var(--wood2)"><use href="#hourglass"/></svg>+30</button>
+    <button id="ovHome" aria-label="回主界面">🏠</button>
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
@@ -245,16 +293,16 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <small class="gnote">换上后，所有掉落的松果都会变成这个品种</small>
     <div class="go"><button class="alt" id="gOk">放进仓库</button><button id="gUse">现在出战</button></div></div>
 </div></div>
-<div class="ov" id="prep"><div class="card bcard"><h2>开局准备</h2>
+<div class="ov" id="prep"><div class="card bcard"><h2>商店</h2>
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="prBank">0</span></div>
-  <p class="prnote">买下的道具松果会存着；挑战中它们会随机混进掉落（整颗染色、带图标），出现一个用掉一个</p>
+  <p class="prnote">买的是<b>下一局</b>里道具松果的出现概率：每买一次 +2%，每种最多 10%。道具松果整颗染色、带图标，混在掉落里。</p>
   <div class="prlist" id="prList"></div>
-  <div class="go"><button id="prGo"><span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#play"/></svg>开始挑战</span></button></div></div></div>
+  <div class="go"><button id="prGo">关闭</button></div></div></div>
 <div class="ov" id="skin"><div class="card bcard"><h2>装扮</h2>
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="skBank">0</span></div>
   <div class="sktabs"><button class="sktab" data-k="theme">配色</button><button class="sktab" data-k="jar">罐子</button><button class="sktab" data-k="cone">松果</button></div>
   <div class="skgrid" id="skGrid"></div><div class="go"><button id="skX">关闭</button></div></div></div>
-<div class="ov" id="bag"><div class="card bcard"><h2>松果仓库 <small id="bagN"></small></h2><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 2 关可以领一个盲盒；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
+<div class="ov" id="bag"><div class="card bcard"><h2>仓库</h2><div class="baginv" id="bagInv"></div><p class="bh" style="text-align:left;margin:8px 2px 4px;font-size:14px;opacity:.65">松果品种 <span id="bagN"></span></p><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 2 关可以领一个盲盒；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
   <defs><radialGradient id="sun" cx="50%" cy="22%" r="80%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd97a"/><stop offset="1" stop-color="#f6b25a"/></radialGradient></defs>
@@ -393,6 +441,26 @@ function artDraw(g,a,fi,cx,cy,L){const k=L/Math.max(a.w,a.h),w=a.w*k,h=a.h*k,i0=
   g.drawImage(a.fr[i0],cx-w/2,cy-h/2,w,h);if(t>.02&&i0+1<15){g.globalAlpha=t;g.drawImage(a.fr[i0+1],cx-w/2,cy-h/2,w,h);g.globalAlpha=1}}
 function coneImg(lk,w,sp){const A=!sp&&artCur();if(A){const el=document.createElement('img');el.src=artURL(A,0);el.className='fly';el.alt='';const k=w*1.05/Math.max(A.w,A.h);el.style.cssText+=`width:${A.w*k}px;height:${A.h*k}px;left:0;top:0`;return el}const el=document.createElement('img');el.src=frameURL(lk,0);el.className='fly';el.alt='';el.style.cssText+=`width:${w}px;height:${w/CFA}px;left:0;top:0`;return el}
 function cone(open,sc,ruined,cx,cy){return coneOld(open,sc,ruined,cx,cy)}
+/* ---------- 音效：全部用 WebAudio 现场合成，不占包体 ---------- */
+const SFX=(()=>{let ctx=null,on=rec.snd!==0;
+  const ac=()=>{if(!on)return null;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){ctx=null}return ctx};
+  const tone=(f0,f1,d,type,v,dl=0)=>{const c=ac();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)};
+  const noise=(d,v,f,dl=0)=>{const c=ac();if(!c)return;const t=c.currentTime+dl,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const sr=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;sr.buffer=b;sr.connect(fl);fl.connect(g);g.connect(c.destination);sr.start(t)};
+  const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+  return{get on(){return on},set on(v){on=v;rec.snd=v?1:0;saveRec();if(v)ac()},
+    click:()=>tone(760,640,.05,'triangle',.05),
+    pick:()=>tone(420,640,.07,'sine',.1),
+    plop:()=>{tone(620,150,.14,'sine',.22);noise(.08,.05,1800,.02)},
+    bubble:()=>{for(let k=0;k<4;k++){const f=500+Math.random()*700;tone(f,f*1.6,.07,'sine',.07,k*.06+Math.random()*.03)}},
+    ok:()=>tone(520,700,.13,'triangle',.1),
+    meh:()=>tone(330,290,.16,'triangle',.08),
+    bad:()=>{noise(.22,.14,700);tone(220,90,.22,'sawtooth',.04)},
+    perfect:n=>{const b=784*Math.pow(2,Math.min(Math.max(n,1)-1,12)/12);[1,2,3].forEach((m,i)=>tone(b*m,b*m,.55-.12*i,'sine',.18/(i*1.6+1)));tone(b*1.5,b*1.5,.35,'sine',.06,.06);buzz(18)},
+    item:()=>{tone(660,990,.12,'square',.04);tone(990,1320,.14,'sine',.08,.08)},
+    boom:()=>{noise(.45,.35,500);tone(160,40,.4,'sine',.25);buzz(30)},
+    buy:()=>{tone(880,880,.08,'sine',.1);tone(1320,1320,.12,'sine',.1,.07)},
+    fanfare:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.28,'triangle',.1,i*.1))}})();
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('button'))SFX.click()},true);
 // 罐子里用的松果位图（每种尺寸预渲染一次）
 const sprites=[];
 SIZES.forEach((S,z)=>{const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -70 120 130" width="240" height="260">${cone(1,1,false,0,0)}</svg>`);sprites[z]=im});
@@ -468,14 +536,14 @@ cv.addEventListener('pointerdown',e=>{
   if(c.sp==='auto'){pile.splice(hit,1);autoT=10;flyAway([c]);gainAt(b.left+c.x,b.top+c.y,0,'自动捞起 10 秒');return}
   const p=pots.find(p=>!p.c&&!p.inbound);
   if(!p){c.vy=-260;c.vx=(Math.random()-.5)*160;tip(cv,'泡水罐都满了',x+b.left,y+b.top-c.r);return}
-  pile.splice(hit,1);p.inbound=true;
+  pile.splice(hit,1);p.inbound=true;SFX.pick();
   flyCone(c.z,b.left+c.x,b.top+c.y,p,()=>{p.inbound=false;p.c={z:c.z,e:0,f:0,t0:performance.now(),sp:c.sp}},c.sp);
 });
 function flyCone(z,x0,y0,p,done,sp){
   const t=p.el.getBoundingClientRect(),x1=t.left+t.width/2,y1=t.top+t.height*.52,s=SIZES[z].r*J.u*2.4;
   const el=coneImg(sp?spL(sp):LOOK,s);document.body.appendChild(el);
   const an=el.animate([{transform:`translate(${x0-s/2}px,${y0-s*.6}px)`},{transform:`translate(${(x0+x1)/2-s/2}px,${Math.min(y0,y1)-60}px) rotate(180deg)`},{transform:`translate(${x1-s/2}px,${y1-s*.6}px) rotate(360deg) scale(.8)`}],{duration:420,easing:'ease-in-out'});
-  an.onfinish=()=>{el.remove();done()};
+  an.onfinish=()=>{el.remove();SFX.plop();done()};
 }
 
 /* ---------- 泡水罐 ---------- */
@@ -504,7 +572,7 @@ function potSVG(p,now){
     ring=`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6"/>${arc(S.T+W.ok,S.T+W.good,'#eadbc4',5)}${arc(S.T+W.good,S.T+W.perf,'#b9e3b0',5.5)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ff9f1c',9)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ffd66b',4)}${arc(S.T+W.perfEnd,S.T+W.over,'#eadbc4',5)}${arc(0,Math.min(c.e,tot),'rgba(58,39,23,.55)',2.5)}
       <circle cx="${50+R*Math.cos(ang)}" cy="${cy+R*Math.sin(ang)}" r="${inP?6:4.5}" fill="${inP?'var(--amber)':'#fff'}" stroke="#3a2717" stroke-width="2"/>`;
     if(inP){const tw=.55+.45*Math.sin(now/110);front+=`<use href="#star" x="66" y="36" width="12" height="12" opacity="${tw}"/><use href="#star" x="24" y="48" width="8" height="8" opacity="${1-tw*.6}"/>`}
-    if(!ruined&&!frozen)for(let k=0;k<3;k++){const t=((now/1500+k/3+p.i*.27)%1);front+=`<circle cx="${40+k*9+Math.sin(t*8+k)*3}" cy="${130-t*60}" r="${1.2+t*1.6}" fill="none" stroke="#fff" stroke-width="1" opacity="${.9*(1-t)}"/>`}
+    if(!ruined&&!frozen)for(let k=0;k<3;k++){const t=((now/1500+k/3+p.i*.27)%1);front+=`<circle cx="${40+k*9+Math.sin(t*8+k)*3}" cy="${130-t*60}" r="${1.2+t*1.6}" fill="none" stroke="#fff" stroke-width="1" opacity="${.45*(1-t)}"/>`}
     if(ruined)front+=`<path d="M40 52q4-8 0-14M56 48q4-8 0-14" stroke="#9a968a" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>`;
     if(frozen)front+=`<rect x="14" y="26" width="72" height="118" rx="14" fill="#d9f3fd" opacity=".45"/><path d="M50 40v14M43 44l14 8M57 44l-14 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
   }
@@ -560,6 +628,7 @@ function harvest(p,force){
   if(gain){got+=gain;bank+=gain;save();flySeeds(p,gain)}
   if(g===3)goldFx(p);
   pop(p,g,gain,g===3?combo:0);
+  if(g===3){SFX.perfect(combo);rec.nPerf=(rec.nPerf||0)+1}else if(g===2)SFX.ok();else if(g===1||g===4)SFX.meh();else SFX.bad();
   setTimeout(hud,500);
   // 第 1 关：攒够目标立刻过关；第 2 关起玩到时间结束
   if(lv===1&&got>=need())setTimeout(()=>finish(true),700);
@@ -605,7 +674,7 @@ function hud(){
 }
 let goNext=false;
 function finish(w,why){
-  if(ended)return;ended=true;arm=0;win=w;fail=why||'';goNext=w;if(w&&lv===1){rec.lv1done=1;saveRec()}
+  if(ended)return;ended=true;arm=0;win=w;fail=why||'';goNext=w;if(w&&lv===1){rec.lv1done=1}saveRec();
   $('runInfo').style.display='none';$('ovGift').style.display='none';$('iIce').classList.remove('on');$('warn').classList.remove('on');
   $('ovT').textContent=w?'过关！':why==='full'?'罐子满了':'时间到';
   const r=got/need();$('stars').innerHTML=w?[1,2,3].map(k=>`<svg viewBox="0 0 20 20" style="opacity:${k===1||r>=1.15&&k===2||r>=1.35?1:.2}"><path d="M10 1l2.7 5.6 6.1.9-4.4 4.3 1 6.1L10 15l-5.4 2.9 1-6.1L1.2 7.5l6.1-.9z" fill="var(--amber)"/></svg>`).join(''):'';
@@ -675,7 +744,7 @@ function banner(done,t,sub){
   setTimeout(()=>{b.classList.remove('on');done()},lv===2?2200:1500);
 }
 function enterEndless(){
-  endless=true;phase=4;rec.clearDay=today();saveRec();left=ENDLESS;
+  endless=true;phase=4;{const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(rec.lastClear!==d){rec.streak=rec.lastClear===ys?(rec.streak||0)+1:1;rec.nClear=(rec.nClear||0)+1;rec.lastClear=d}}rec.clearDay=today();saveRec();left=ENDLESS;
   pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});$('iHeat').classList.add('on');
   ended=true;banner(()=>{ended=false},'通关！','无尽模式 · 火炉全开');
 }
@@ -744,7 +813,7 @@ function openSkin(){
 document.querySelectorAll('.sktab').forEach(b=>b.onclick=()=>{skTab=b.dataset.k;openSkin()});
 $('skGrid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const it=list(skTab).find(x=>x.id===b.dataset.id);
   if(b.dataset.a==='buy'){if(bank<it.p){shake(b);return}bank-=it.p;save();rec.skin.own[skTab+':'+it.id]=1}
-  rec.skin.use[skTab]=it.id;saveRec();applySkins();openSkin()};
+  rec.skin.use[skTab]=it.id;saveRec();applySkins();openSkin();if(homeReady)drawStrip(false)};
 $('bSkin').onclick=()=>{if(!ended&&!paused)$('bPause').click();openSkin()};
 $('skX').onclick=()=>$('skin').classList.remove('on');
 /* ---------- 松果仓库与每日盲盒 ---------- */
@@ -767,19 +836,20 @@ const SPEC=[
 // 特殊松果的掉落概率：收集得越多越常出现，无尽模式再翻倍
 // 特殊松果：开局前用松子买，存在背包里；挑战中随机混进掉落，出现一个消耗一个
 const SPX=[
-  {id:'boom',n:'爆炸松果',p:30,c:'#e8322a',ic:'💣',d:'点它炸掉周围一片松果，每颗 +1 松子'},
-  {id:'hong',n:'火炉松果',p:30,c:'#ff8c1a',ic:'🔥',d:'点它开火炉 5 秒，+2 松子'},
-  {id:'time',n:'沙漏松果',p:40,c:'#2f9cf0',ic:'⏳',d:'点它本局时间 +10 秒'},
-  {id:'perfect',n:'完美松果',p:50,c:'#ff4fa3',ic:'⭐',d:'点它把所有正在泡的松果按“完美”立刻捞起'},
-  {id:'auto',n:'自动松果',p:60,c:'#7b4dff',ic:'🤖',d:'点它后 10 秒内，罐子到点自动按完美捞起'},
-  {id:'jin',n:'金松果',p:40,c:'#ffc400',ic:'💰',d:'照常拿去泡，泡好后松子 ×3'}];
-rec.sp=rec.sp||{};
+  {id:'boom',n:'爆炸松果',p:20,c:'#e8322a',ic:'💣',d:'点它炸掉周围一片松果，每颗 +1 松子'},
+  {id:'hong',n:'火炉松果',p:20,c:'#ff8c1a',ic:'🔥',d:'点它开火炉 5 秒，+2 松子'},
+  {id:'time',n:'沙漏松果',p:25,c:'#2f9cf0',ic:'⏳',d:'点它本局时间 +10 秒'},
+  {id:'perfect',n:'完美松果',p:35,c:'#ff4fa3',ic:'⭐',d:'点它把所有正在泡的松果按“完美”立刻捞起'},
+  {id:'auto',n:'自动松果',p:40,c:'#7b4dff',ic:'🤖',d:'点它后 10 秒内，罐子到点自动按完美捞起'},
+  {id:'jin',n:'金松果',p:30,c:'#ffc400',ic:'💰',d:'照常拿去泡，泡好后松子 ×3'}];
+// 商店买的是“下一局”道具松果的出现概率：每级 +2%，每种最多 5 级（10%）
+rec.ch=rec.ch||{};if(rec.sp){for(const k in rec.sp)if(rec.sp[k]>0)rec.ch[k]=Math.min(5,(rec.ch[k]||0)+rec.sp[k]);delete rec.sp;saveRec()}
+let runCh={};const CHMAX=5;
 const spX=id=>SPX.find(x=>x.id===id)||{};
 const spL=id=>({c:spX(id).c,a:.95});
 function rollSpecial(){
-  if(lv<2)return null;const have=SPX.filter(x=>(rec.sp[x.id]||0)>0);if(!have.length)return null;
-  if(Math.random()>(endless?.2:.1)*(SEID==='boom'?2:1))return null;
-  const t=have[Math.floor(Math.random()*have.length)];rec.sp[t.id]--;saveRec();return t.id}
+  if(lv<2)return null;const m=(endless?1.5:1)*(SEID==='boom'?2:1);let r=Math.random();
+  for(const x of SPX){const p=(runCh[x.id]||0)*.02*m;if(r<p)return x.id;r-=p}return null}
 const specLook=sp=>sp.c?{c:sp.c,a:sp.a}:null;
 const specSVG=(sp,dark)=>{const A=artOf(sp.id);if(A)return `<svg viewBox="0 0 ${A.w} ${A.h}"${dark?' style="filter:brightness(0) opacity(.25)"':''}><image href="${artURL(A,0)}" width="${A.w}" height="${A.h}"/></svg>`;return coneTag(specLook(sp),{sx:sp.sx,sy:Math.min(sp.sy||1,1.3),dark})};
 applySkins();
@@ -791,16 +861,17 @@ $('ovGift').onclick=()=>{
   box.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-10deg) scale(1.05)'},{transform:'rotate(10deg) scale(1.1)'},{transform:'scale(1.25)'}],{duration:1300,easing:'ease-in'}).onfinish=()=>{
     box.style.display='none';const o=$('gOut');o.style.display='';const [rn,rc]=RAR[sp.r];
     o.style.setProperty('--rc',rc);$('gCone').innerHTML=specSVG(sp);$('gRar').textContent=rn+(sp.r>=2?'！':'');$('gName').textContent=sp.n;$('gDesc').textContent=sp.d;$('gFx').innerHTML='出战效果：'+sp.e+'<br>🎨 '+VISN[sp.r];$('gFx').style.display='';$('gNew').textContent=rec.bag[sp.id]===1?'新收集！':`已有 ${rec.bag[sp.id]} 个`;
-    if(sp.r>=1)confetti();
+    SFX.fanfare();if(sp.r>=1)confetti();
   };
 };
 let lastSpec=null;
 $('gOk').onclick=()=>{$('gift').classList.remove('on');openBag()};
-$('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins()}$('gift').classList.remove('on')};
+$('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins();if(homeReady)drawStrip(false)}$('gift').classList.remove('on')};
 function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
     return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(){$('probT').innerHTML=probHTML();
+  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['scoop','铲子','scoop'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${rec.ch[x.id]*2}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
   $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}<br>🎨 ${VISN[sp.r]}</em>`:''}</div>`}).join('');
   $('bag').classList.add('on');
@@ -808,14 +879,18 @@ function openBag(){$('probT').innerHTML=probHTML();
 $('bBag').onclick=()=>{if(!ended&&!paused)$('bPause').click();openBag()};
 $('bagX').onclick=()=>$('bag').classList.remove('on');
 function phaseToast(m){const t=$('pht');t.textContent=m;t.classList.toggle('fire',phase===4);t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
-function openPrep(go){
-  const draw=()=>{$('prBank').textContent=bank;$('prList').innerHTML=SPX.map(x=>`<div class="pri">${coneTag(spL(x.id),{badge:x.ic,bc:x.c})}<div><b>${x.n}</b><small>${x.d}</small></div><span class="cnt">×${rec.sp[x.id]||0}</span><button data-id="${x.id}" ${bank<x.p?'disabled':''}><svg viewBox="0 0 20 28"><use href="#seed"/></svg>${x.p}</button></div>`).join('')};
-  $('prList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=spX(b.dataset.id);if(bank<x.p)return;bank-=x.p;save();rec.sp[x.id]=(rec.sp[x.id]||0)+1;saveRec();draw()};
-  $('prGo').onclick=()=>{$('prep').classList.remove('on');go()};
-  draw();$('ov').classList.remove('on');$('prep').classList.add('on');
+function openShop(){
+  const draw=()=>{$('prBank').textContent=bank;$('prList').innerHTML=SPX.map(x=>{const n=rec.ch[x.id]||0,full=n>=CHMAX;
+    return `<div class="pri">${coneTag(spL(x.id),{badge:x.ic,bc:x.c})}<div><b>${x.n}</b><small>${x.d}</small><div class="pips" style="--c:${x.c}">${Array.from({length:CHMAX},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}<span>下局 ${n*2}%</span></div></div><button data-id="${x.id}" ${full||bank<x.p?'disabled':''}>${full?'已满':`<svg viewBox="0 0 20 28"><use href="#seed"/></svg>${x.p}`}</button></div>`}).join('')};
+  $('prList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=spX(b.dataset.id),n=rec.ch[x.id]||0;if(bank<x.p||n>=CHMAX)return;bank-=x.p;save();rec.ch[x.id]=n+1;saveRec();SFX.buy();draw()};
+  $('prGo').onclick=()=>$('prep').classList.remove('on');
+  draw();$('prep').classList.add('on');
 }
-function start(next){if(next)lv++;if(lv>=2){ended=true;openPrep(()=>start2(false))}else start2(false)}
-function start2(next){autoT=0;heat=0;phase=0;endless=false;$('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
+function start(next){if(next)lv++;start2(false)}
+function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
+  // 商店买的概率只管这一局：开局时取出来，商店清零
+  if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
+  $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
   if(SEID==='baipi'){const k=['ice','time','scoop','heat'][Math.floor(Math.random()*4)],nm={ice:'冰袋',time:'沙漏',scoop:'铲子',heat:'小火炉'}[k],id={ice:'iIce',time:'iTime',scoop:'iScoop',heat:'iHeat'}[k];inv[k]++;save();setTimeout(()=>{hud();bump($(id));tip($(id),'白皮松果<small>送你 1 个'+nm+'</small>')},lv===2?2400:1700)}
   $('ov').classList.remove('on');hud();ended=true;banner(()=>{ended=false;for(let k=0;k<4;k++)setTimeout(spawn,k*180)})}
 $('ovGo').onclick=()=>start(goNext);
@@ -835,7 +910,7 @@ function flyAway(list){
     el.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x0+dir*(80+Math.random()*80)}px,${y0-140-Math.random()*60}px) rotate(${dir*200}deg)`,opacity:1,offset:.5},{transform:`translate(${x0+dir*(200+Math.random()*80)}px,${y0+60}px) rotate(${dir*400}deg)`,opacity:0}],{duration:700+k*25,easing:'ease-out'}).onfinish=()=>el.remove()});
 }
 function gainAt(x,y,n,label){
-  got+=n;bank+=n;save();
+  if(label!=='爆炸！')SFX.item();got+=n;bank+=n;save();
   const t=document.createElement('div');t.className='pop';t.style.left=x+'px';t.style.top=y+'px';
   t.innerHTML=`<div class="g" style="font-size:30px">${label}<span style="--gc:linear-gradient(#fff6b0,#ff8a3d)">${label}</span></div>`+(n?`<div class="s"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>+${n}</div>`:'');
   document.body.appendChild(t);setTimeout(()=>t.remove(),1400);
@@ -852,7 +927,7 @@ function explode(c){
   pile.forEach(o=>{const dx=o.x-c.x,dy=o.y-c.y,d=Math.hypot(dx,dy)||1;if(d<R*2){o.vx+=dx/d*260;o.vy+=dy/d*260-120}});
   const w=document.createElement('div');w.className='boomfx';w.style.left=(b.left+c.x)+'px';w.style.top=(b.top+c.y)+'px';w.style.setProperty('--R',R*2+'px');document.body.appendChild(w);setTimeout(()=>w.remove(),600);
   const st=$('store');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
-  flyAway(gone);gainAt(b.left+c.x,b.top+c.y,gone.length,'爆炸！');
+  SFX.boom();flyAway(gone);gainAt(b.left+c.x,b.top+c.y,gone.length,'爆炸！');
 }
 $('iScoop').onclick=()=>{if(paused||ended)return;
   if(!inv.scoop){tip($('iScoop'),'铲子用完了<small>结算时可用松子或看广告补充</small>');return}
@@ -884,10 +959,68 @@ function loop(now){
   $('clock').textContent=fmt(left);$('timerP').classList.toggle('low',left/speed<10&&!ended);
   drawStore();
   pots.forEach(p=>potSVG(p,now));
+  if(homeReady&&$('home').classList.contains('on'))drawHome(now);
   requestAnimationFrame(loop);
 }
 if(rec.lv1done)lv=2;
-whenFrames(()=>{applySkins();size();start(false);requestAnimationFrame(loop)});
+/* ---------- 主界面：大罐子里泡着一颗松果，慢慢开合；点它冒泡泡 ---------- */
+const hcv=$('hcv'),hg=hcv.getContext('2d');let HB=[],hSq=0,hLast=0,hBub=0;const hT0=performance.now();
+function drawHome(now){
+  const r=Math.min(2,devicePixelRatio||1),W2=hcv.clientWidth,H2=hcv.clientHeight;if(!W2||!H2)return;
+  if(hcv.width!==Math.round(W2*r)||hcv.height!==Math.round(H2*r)){hcv.width=Math.round(W2*r);hcv.height=Math.round(H2*r)}
+  const dt=Math.min(.05,(now-(hLast||now))/1000);hLast=now;
+  hg.setTransform(r,0,0,r,0,0);hg.clearRect(0,0,W2,H2);
+  const jw=Math.min(W2*.74,H2*.78/1.15),jh=jw*1.15,x0=(W2-jw)/2,y0=H2-jh-6,rad=jw*.14;
+  const rr2=(x,y,w,h,q)=>{hg.beginPath();hg.moveTo(x+q,y);hg.arcTo(x+w,y,x+w,y+h,q);hg.arcTo(x+w,y+h,x,y+h,q);hg.arcTo(x,y+h,x,y,q);hg.arcTo(x,y,x+w,y,q);hg.closePath()};
+  hg.fillStyle='rgba(60,36,16,.15)';hg.beginPath();hg.ellipse(W2/2,y0+jh+2,jw*.46,6,0,0,7);hg.fill();
+  rr2(x0,y0,jw,jh,rad);hg.fillStyle=JAR.g;hg.fill();
+  // 水
+  const wy=y0+jh*.26;hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.24;hg.beginPath();hg.moveTo(x0,wy);
+  for(let i=0;i<=24;i++){const x=x0+jw*i/24;hg.lineTo(x,wy+Math.sin(now/700+i*.7)*2.2)}hg.lineTo(x0+jw,y0+jh);hg.lineTo(x0,y0+jh);hg.closePath();hg.fill();hg.globalAlpha=1;
+  // 松果：约 26 秒一个来回，从张开泡到亮金再慢慢张开
+  const t=(now-hT0)/1000,fi=Math.min(23,11.5-11.5*Math.cos(t*2*Math.PI/26)),L=jw*.6,cy=y0+jh*.6+Math.sin(t*1.2)*4;
+  if(fi>21.5){const a=(fi-21.5)/1.5,g2=hg.createRadialGradient(W2/2,cy,L*.1,W2/2,cy,L*.75);g2.addColorStop(0,`rgba(255,236,150,${.7*a})`);g2.addColorStop(1,'rgba(255,200,60,0)');hg.fillStyle=g2;hg.beginPath();hg.arc(W2/2,cy,L*.75,0,7);hg.fill()}
+  hSq*=Math.pow(.02,dt);const sq=hSq*Math.sin(now/45);
+  hg.save();hg.translate(W2/2,cy);hg.scale(1+sq*.1,1-sq*.1);if(FR)drawFrames(hg,null,fi,-L*CFA/2,-L/2,L*CFA,L);hg.restore();
+  // 泡泡
+  hBub-=dt;if(hBub<=0){hBub=.35+Math.random()*.5;HB.push({x:W2/2+(Math.random()-.5)*jw*.6,y:y0+jh-10,r:2+Math.random()*3,v:30+Math.random()*30,ph:Math.random()*6})}
+  hg.strokeStyle='rgba(255,255,255,.8)';hg.lineWidth=1.4;
+  HB=HB.filter(b=>{b.y-=b.v*dt;b.ph+=dt*3;const x=b.x+Math.sin(b.ph)*3;if(b.y<wy+4)return false;hg.globalAlpha=Math.min(1,(b.y-wy)/30);hg.beginPath();hg.arc(x,b.y,b.r,0,7);hg.stroke();return true});hg.globalAlpha=1;
+  hg.restore();
+  // 罐身描边、高光、盖子
+  rr2(x0,y0,jw,jh,rad);hg.strokeStyle=JAR.e;hg.lineWidth=3;hg.stroke();
+  hg.strokeStyle='rgba(255,255,255,.65)';hg.lineWidth=6;hg.lineCap='round';hg.beginPath();hg.moveTo(x0+16,y0+rad+10);hg.lineTo(x0+16,y0+jh-rad-10);hg.stroke();
+  rr2(x0-10,y0-14,jw+20,20,10);hg.fillStyle=JAR.l;hg.fill();hg.strokeStyle=JAR.le;hg.lineWidth=2;hg.stroke();
+}
+hcv.addEventListener('pointerdown',e=>{e.preventDefault();const b=hcv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
+  for(let k=0;k<12;k++)HB.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*30,r:2+Math.random()*5,v:50+Math.random()*80,ph:Math.random()*6});
+  hSq=1;SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
+// 品种横条：首尾相接，可以一直滑
+const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
+const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
+function cardHTML(sp){const own=sp.id==='plain'||!!rec.bag[sp.id],rc=sp.r>0?RAR[sp.r][1]:null;
+  return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${isOn(sp)?'<em>出战</em>':''}</button>`}
+function updPick(){const c=cur('cone');$('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
+function drawStrip(keep){const st=$('hStrip'),one=CARDS().map(cardHTML).join(''),sl=st.scrollLeft;st.innerHTML=one+one+one;
+  const w=st.scrollWidth/3;if(keep)st.scrollLeft=sl;else{const on=st.querySelectorAll('.hc')[CARDS().length+Math.max(0,CARDS().findIndex(isOn))];st.scrollLeft=on?on.offsetLeft-st.clientWidth/2+on.offsetWidth/2:w}
+  updPick()}
+$('hStrip').addEventListener('scroll',()=>{const st=$('hStrip'),w=st.scrollWidth/3;if(!w)return;if(st.scrollLeft<w*.5)st.scrollLeft+=w;else if(st.scrollLeft>w*1.5)st.scrollLeft-=w},{passive:true});
+$('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b)return;const id=b.dataset.id;
+  if(id!=='plain'&&!rec.bag[id]){shake(b);tip(b,'还没有这个品种<small>每天通关领盲盒，有机会开到</small>');return}
+  rec.skin.use.cone=id==='plain'?'plain':'sp_'+id;saveRec();applySkins();drawStrip(true);SFX.pick()});
+var homeReady=false;
+function showHome(){ended=true;homeReady=true;if(rec.lv1done&&lv<2)lv=2;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
+  $('hGo').textContent=lv===1?'开始热身':'开始今日挑战';$('hTap').style.opacity=rec.hTap?0:1;$('hSnd').textContent=SFX.on?'🔊':'🔇';drawStrip(false);$('home').classList.add('on')}
+$('hGo').onclick=()=>start(false);
+$('ovHome').onclick=()=>showHome();
+$('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSnd').textContent=SFX.on?'🔊':'🔇'};
+function openInfo(t,html){$('infoT').textContent=t;$('infoB').innerHTML=html;$('info').classList.add('on')}
+$('infoX').onclick=()=>$('info').classList.remove('on');
+document.querySelector('.hbtns').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,d=today();
+  if(k==='rank')openInfo('好友排行榜',`<div class="rk"><span>🥇</span>我<b>${rec.dayKey===d?rec.dayBest||0:0}</b></div><p class="nt">今日最佳成绩。上线微信小游戏后，这里会显示你和微信好友的排名。</p>`);
+  if(k==='rec')openInfo('我的记录',[['🌰','今日最佳',rec.dayKey===d?rec.dayBest||0:0],['🏅','历史最佳',rec.best||0],['📅','通关天数',rec.nClear||0],['🔥','连续通关',rec.lastClear===d||rec.lastClear===(()=>{const y=new Date(Date.now()-864e5);return y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate()})()?rec.streak||0:0],['✨','累计完美',rec.nPerf||0],['📦','收集品种',SPEC.filter(x=>rec.bag[x.id]).length+' / '+SPEC.length]].map(([i,n,v])=>`<div class="rk"><span>${i}</span>${n}<b>${v}</b></div>`).join(''));
+  if(k==='shop')openShop();if(k==='bag')openBag();if(k==='skin'){skTab='cone';openSkin()}});
+whenFrames(()=>{applySkins();size();showHome();requestAnimationFrame(loop)});
 }
 </script>
 </body>
