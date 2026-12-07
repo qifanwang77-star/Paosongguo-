@@ -1103,15 +1103,15 @@ $('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||
   const i=[...$('hStrip').querySelectorAll('.hc')].indexOf(b);HS.v=0;HS.snap=hsAt(i);hsGlide()});
 // 看广告抽一次：转盘飞快转几圈，停在抽中的品种上，下一局就用它（只用一局，不进背包）
 const TRW=[.45,.33,.17,.05];
-function rollTrial(){const left=SPEC.filter(x=>!rec.bag[x.id]);if(!left.length)return null;const tw=TRW.map((w,k)=>left.some(x=>x.r===k)?w:0),sum=tw.reduce((a,b)=>a+b,0);let r=Math.random()*sum,k=0;while(k<3&&r>tw[k]){r-=tw[k];k++}while(!tw[k])k--;const pool=left.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
+function rollTrial(){let r=Math.random(),k=0;while(k<3&&r>TRW[k]){r-=TRW[k];k++}const pool=SPEC.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
 function lottoSpin(sp){const st=$('hStrip'),n=hsN(),w=n*HP,i0=hsIdx(st.scrollLeft),ti=CARDS().findIndex(c=>c.id===sp.id);
   const steps=3*n+((ti-i0)%n+n)%n,D=steps*HP,p0=hsAt(i0),T=3600+Math.random()*600,t0=performance.now();
   cancelAnimationFrame(HS.raf);HS.lotto=true;hsLock=null;updPick();$('hLot').disabled=true;
   const step=now=>{const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3.2),p=p0+D*e;st.scrollLeft=((p-w*.5)%w+w)%w+w*.5;hsTick();
-    if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;rec.trials[sp.id]=(rec.trials[sp.id]||0)+1;rec.tsel=sp.id;saveRec();applySkins();SFX.fanfare();drawStrip(true);upGo();updPick();
-      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p><p class="nt" style="text-align:center">试用次数 +1，现在一共 ${trN(sp.id)} 局。可以攒着，在转盘上转到它就能用</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div></div>`)}};
+    if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;const owned=!!rec.bag[sp.id],bonus=[10,20,40,80][sp.r];if(owned){bank+=bonus;save()}else{rec.trials[sp.id]=(rec.trials[sp.id]||0)+1;rec.tsel=sp.id}saveRec();applySkins();SFX.fanfare();drawStrip(true);upGo();updPick();
+      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p>${owned?`<p class="nt" style="text-align:center">这个品种你已经有了，换成 ${bonus} 松子</p>`:`<p class="nt" style="text-align:center">试用次数 +1，现在一共 ${trN(sp.id)} 局。可以攒着，在转盘上转到它就能用</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div>`}</div>`)}};
   HS.raf=requestAnimationFrame(step)}
-$('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>{const sp=rollTrial();if(sp)lottoSpin(sp);else{bank+=20;save();openInfo('全都收集齐啦','<p style="text-align:center">所有品种你都有了，送你 20 松子</p>')}})};
+$('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
 $('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}});
 function upGo(){const tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);$('hGo').textContent=tr?`开始（试用${tr.n}）`:'开始'}
 var homeReady=false;
