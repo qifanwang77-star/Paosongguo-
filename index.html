@@ -1156,8 +1156,8 @@ function recHTML(){const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear
 function openInfo(t,html){$('infoT').textContent=t;$('infoB').innerHTML=html;$('info').classList.add('on')}
 $('infoX').onclick=()=>$('info').classList.remove('on');
 function setHTML(){const row=(k,n,on)=>`<div class="rk"><span>${k==='snd'?'🔊':'📳'}</span>${n}<button class="skb" data-set="${k}" style="width:72px;margin-left:auto;${on?'':'background:#bdb8af'}">${on?'开':'关'}</button></div>`;
-  return row('snd','音效',SFX.on)+row('vib','震动',rec.vib!==0)+'<p class="nt">天天泡松果 · 试玩版。震动只在部分安卓手机上有效。</p>'}
-$('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;if(b.dataset.set==='snd'){SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')}else{rec.vib=rec.vib===0?1:0;saveRec()}$('infoB').innerHTML=setHTML()});
+  return row('snd','音效',SFX.on)+row('vib','震动',rec.vib!==0)+`<div class="rk" style="flex-wrap:wrap"><span>🎯</span>选关<div style="display:flex;gap:6px;margin-left:auto">${[1,2,3].map(k=>`<button class="skb" data-lv="${k}" style="width:auto;padding:0 10px" ${k>1&&!rec.lv1done&&k>(rec.warm||0)+1?'disabled':''}>第 ${k} 关</button>`).join('')}</div></div>`+'<p class="nt">天天泡松果 · 试玩版。震动只在部分安卓手机上有效。</p>'}
+$('infoB').addEventListener('click',e=>{const lb=e.target.closest('[data-lv]');if(lb){lv=+lb.dataset.lv;$('info').classList.remove('on');start(false);return}const b=e.target.closest('[data-set]');if(!b)return;if(b.dataset.set==='snd'){SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')}else{rec.vib=rec.vib===0?1:0;saveRec()}$('infoB').innerHTML=setHTML()});
 document.querySelectorAll('.hside').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,d=today();
   if(k==='set')openInfo('设置',setHTML());
   if(k==='rank')openInfo('好友排行榜',`<div class="rk"><span>🥇</span>我<b>${rec.dayKey===d?rec.dayBest||0:0}</b></div><p class="nt">今日最佳成绩。上线微信小游戏后，这里会显示你和微信好友的排名。</p>`);
