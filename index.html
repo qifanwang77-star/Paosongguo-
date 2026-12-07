@@ -189,7 +189,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="shop">
     <div class="it"><svg><use href="#ice"/></svg><p>冰袋<small>冻住两个泡水罐 4 秒</small></p>
       <button class="buy" id="sIce"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>15</button><button class="adb" id="aIce">看广告</button></div>
-    <div class="it"><svg style="color:var(--wood2)"><use href="#hourglass"/></svg><p>沙漏<small>本关多 10 秒</small></p>
+    <div class="it"><svg style="color:var(--wood2)"><use href="#hourglass"/></svg><p>沙漏<small>本关多 30 秒</small></p>
       <button class="buy" id="sTime"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>20</button><button class="adb" id="aTime">看广告</button></div>
     <div class="it"><svg><use href="#scoop"/></svg><p>铲子<small>铲走大罐子里一半松果</small></p>
       <button class="buy" id="sScoop"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>25</button><button class="adb" id="aScoop">看广告</button></div>
@@ -199,7 +199,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="go">
     <button class="alt" id="ovAd">看广告复活</button>
     <button class="alt" id="ovDbl">看广告 松子×2</button>
-    <button class="alt" id="ovMore"><svg width="22" height="22" style="color:var(--wood2)"><use href="#hourglass"/></svg>+10</button>
+    <button class="alt" id="ovMore"><svg width="22" height="22" style="color:var(--wood2)"><use href="#hourglass"/></svg>+30</button>
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
@@ -505,8 +505,8 @@ $('aHeat').onclick=()=>ad(()=>{inv.heat++;save();hud();shop()});
 $('aIce').onclick=()=>ad(()=>{inv.ice++;save();hud();shop()});
 $('aTime').onclick=()=>ad(()=>{inv.time++;save();hud();shop()});
 const resume=()=>{ended=false;fullT=0;$('ov').classList.remove('on');hud()};
-$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=10*speed;save();resume()};
-$('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=15*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
+$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=30*speed;save();resume()};
+$('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=30*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
 const SUB={1:'先热热身',2:'每日挑战 · 难度飙升！'};
 function banner(done,t,sub){
   $('lvt').textContent=t||`第 ${lv} 关`;const sb=$('lvs');sb.textContent=sub??(SUB[lv]||'');sb.classList.toggle('hot',lv>=2);
@@ -576,7 +576,7 @@ $('iIce').onclick=()=>{if(paused||ended)return;
   if(!pots.some(p=>p.c&&!(p.c.f>0))){tip($('iIce'),'冰袋<small>冻住两个正在泡的罐子 4 秒</small>');return}
   tip($('iIce'),'冰袋<small>点两个泡水罐冻住它们</small>');inv.ice--;arm=2;$('iIce').classList.add('on');save();hud()};
 $('iTime').onclick=()=>{if(paused||ended)return;if(!inv.time){tip($('iTime'),'沙漏用完了<small>结算时可用松子或看广告补充</small>');return}
-  inv.time--;left+=10*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +10 秒</small>')};
+  inv.time--;left+=30*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +30 秒</small>')};
 $('iScoop').onclick=()=>{if(paused||ended)return;
   if(!inv.scoop){tip($('iScoop'),'铲子用完了<small>结算时可用松子或看广告补充</small>');return}
   if(pile.length<2){tip($('iScoop'),'铲子<small>大罐子里松果太少，先留着吧</small>');return}
