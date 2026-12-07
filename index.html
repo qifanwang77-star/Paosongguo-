@@ -50,6 +50,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <symbol id="icCal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="#fff8ea" stroke="#3a2717" stroke-width="1.6"/><path d="M3.5 9.5h17" stroke="#3a2717" stroke-width="1.6"/><path d="M3.5 7.5a2.5 2.5 0 0 1 2.5-2.5h12a2.5 2.5 0 0 1 2.5 2.5v2h-17z" fill="#d0533f"/><path d="M8 3.5v3M16 3.5v3" stroke="#3a2717" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 15l2.3 2.2 4.7-4.7" fill="none" stroke="#3f6b4c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <linearGradient id="gScale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#7a4a26"/></linearGradient>
   <symbol id="icScale" viewBox="0 0 20 24"><path d="M10 23c-1.2 0-1.8-1.5-2.2-4L5.2 11C4 8 5.5 3 10 1.5 14.5 3 16 8 14.8 11l-2.6 8c-.4 2.5-1 4-2.2 4z" fill="url(#gScale)" stroke="#4a2e16" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.2 8.6 10 5.8l3.8 2.8L10 11.6z" fill="#e8c69a" stroke="#4a2e16" stroke-width=".9" stroke-linejoin="round"/><circle cx="10" cy="8.7" r="1.1" fill="#6b4426"/><path d="M10 12.5v8" stroke="#5a3a1e" stroke-width=".8" opacity=".5"/></symbol>
+  <symbol id="icMedalP" viewBox="0 0 24 24"><path d="M6.5 1.5h4.2l2.2 7H8.7z" fill="#d0533f" stroke="#3a2717" stroke-width="1.2" stroke-linejoin="round"/><path d="M17.5 1.5h-4.2l-2.2 7h4.2z" fill="#3f6b4c" stroke="#3a2717" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="7" fill="#ffd23f" stroke="#3a2717" stroke-width="1.6"/><circle cx="12" cy="15.5" r="4.8" fill="none" stroke="#e0a800" stroke-width="1"/><path d="M12 11.6l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" fill="#fff8d0" stroke="#b37a00" stroke-width=".7" stroke-linejoin="round"/></symbol>
+  <symbol id="icMedalH" viewBox="0 0 24 24"><path d="M6.5 1.5h4.2l2.2 7H8.7z" fill="#3a2717" stroke="#3a2717" stroke-width="1.2" stroke-linejoin="round"/><path d="M17.5 1.5h-4.2l-2.2 7h4.2z" fill="#7b4dff" stroke="#3a2717" stroke-width="1.2" stroke-linejoin="round"/><circle cx="12" cy="15.5" r="7" fill="#d0533f" stroke="#3a2717" stroke-width="1.6"/><circle cx="12" cy="15.5" r="4.8" fill="none" stroke="#ffb199" stroke-width="1"/><path d="M12 10.8c.6 2 3 3 3 5.6a3 3 0 0 1-6 0c0-1.4.8-2.2 1.4-2.8.1.9.5 1.4 1 1.7-.2-1.6.1-3.1.6-4.5z" fill="#ffd23f" stroke="#7a2a14" stroke-width=".8" stroke-linejoin="round"/></symbol>
   <symbol id="star" viewBox="0 0 20 20"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10C6 9 9 6 10 0z" fill="#fff"/></symbol>
 </defs></svg>
 
@@ -240,6 +242,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .hside i{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;background:var(--card);box-shadow:0 3px 0 rgba(80,50,20,.2);padding:8px}.hside i svg{width:100%;height:100%;display:block}
 .htitle{margin:8px 0 0;text-align:center;font-weight:400;font-size:clamp(34px,10.5vw,54px);line-height:1;color:var(--pine);letter-spacing:.06em;text-shadow:0 4px 0 var(--card),0 8px 18px rgba(80,50,20,.2)}
 .hsub{margin:0;text-align:center;font-size:17px;color:var(--wood2)}
+.hbadge{display:flex;justify-content:center;min-height:0}.hbadge span{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:99px;padding:2px 12px 2px 4px;font-size:14px;box-shadow:0 2px 0 rgba(80,50,20,.15)}.hbadge svg{width:24px;height:24px}
+.medals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.md{background:var(--sky);border-radius:16px;padding:8px;text-align:center;font-size:13px}.md svg{width:40px;height:40px;display:block;margin:0 auto}.md.off svg{filter:grayscale(1) opacity(.35)}.md b{display:block;font-weight:400;font-size:15px}.md .skb{height:28px;font-size:13px;margin-top:4px}
 .hjar{position:relative;flex:1;min-height:150px;margin:0 -4px}
 .hjar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
 .htap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:15px;color:var(--wood2);background:var(--card);border-radius:99px;padding:2px 12px;pointer-events:none;animation:beat 1.4s ease-in-out infinite;transition:opacity .4s}
@@ -277,6 +281,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="hside r"><button id="hSnd" aria-label="声音开关"><i><svg><use id="hSndI" href="#icSnd"/></svg></i>声音</button><button data-h="shop"><i><svg><use href="#icShop"/></svg></i>商店</button><button data-h="bag"><i><svg><use href="#icBag"/></svg></i>背包</button><button data-h="skin"><i><svg><use href="#brush"/></svg></i>装扮</button></div>
   <h1 class="htitle">天天泡松果</h1>
   <p class="hsub">今天你泡松果了吗？</p>
+  <div class="hbadge" id="hBadge"></div>
   <div class="hjar"><canvas id="hcv" aria-label="罐子里泡着的松果，点一点会冒泡泡"></canvas><span class="htap" id="hTap">点点我</span></div>
   <button class="hgo" id="hGo">开始</button>
   <div class="hband"><div class="hstrip" id="hStrip" aria-label="选择出战的松果品种"></div></div>
@@ -328,7 +333,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="skBank">0</span></div>
   <div class="sktabs"><button class="sktab" data-k="theme">配色</button><button class="sktab" data-k="jar">罐子</button><button class="sktab" data-k="cone">松果</button></div>
   <div class="skgrid" id="skGrid"></div><div class="go"><button id="skX">关闭</button></div></div></div>
-<div class="ov" id="bag"><div class="card bcard"><h2>背包</h2><div class="baginv" id="bagInv"></div><p class="bh" style="text-align:left;margin:8px 2px 4px;font-size:14px;opacity:.65">松果品种 <span id="bagN"></span></p><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 3 关可以领一个盲盒；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
+<div class="ov" id="bag"><div class="card bcard"><h2>背包</h2><div class="baginv" id="bagInv"></div><p class="bh" style="text-align:left;margin:8px 2px 4px;font-size:14px;opacity:.65">松果品种 <span id="bagN"></span></p><div class="bgrid" id="bagGrid"></div><details class="prob"><summary>盲盒概率公示</summary><div id="probT"></div></details><div class="go"><button id="bagX">关闭</button></div><p class="bnote">每天通关第 3 关可以领盲盒（完美通关、困难模式通关还能多领）；开到的品种在“装扮 › 松果”里换上就能出战，每种都有自己的效果，挑一个和道具松果搭配吧。</p></div></div>
 <div class="ov" id="ad"><div class="adbox">
 <svg viewBox="0 0 360 480" class="adsv" aria-label="广告：小狗举着广告位招租的牌子">
   <defs><radialGradient id="sun" cx="50%" cy="22%" r="80%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".45" stop-color="#ffd97a"/><stop offset="1" stop-color="#f6b25a"/></radialGradient></defs>
@@ -365,7 +370,7 @@ const GR=[['没泡透','linear-gradient(#f1ede4,#b9b2a3)'],['普通','linear-gra
 const W={ok:-1.6,good:-.9,perf:-.35,perfEnd:.35,over:1.2},W0={...W};
 const $=id=>document.getElementById(id);
 let autoT=0,heat=0,speed=1,paused=false,ended=false,lv=1,got=0,bank=0,combo=0,pots=[],left=0,arm=0,inv={ice:1,time:1,scoop:1,heat:1},win=false,fail='';
-let pile=[],drop=0,fullT=0,dbl=false,SEID='',LOOK=null;
+let RUNB=0,runAd=false,runTool=false,pile=[],drop=0,fullT=0,dbl=false,SEID='',LOOK=null;
 try{bank=+localStorage.getItem('psg3_bank')||0;const v=JSON.parse(localStorage.getItem('psg3_inv')||'null');if(v)inv=Object.assign(inv,v)}catch(e){}
 const save=()=>{try{localStorage.setItem('psg3_bank',bank);localStorage.setItem('psg3_inv',JSON.stringify(inv))}catch(e){}};
 // 目标松子：按“几乎全完美”模拟结果的约 80% 设定，只允许失误一两次（第 1 关放宽）
@@ -391,6 +396,8 @@ const hot=()=>heat>0||endless;
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let rec={};try{rec=JSON.parse(localStorage.getItem('psg3_rec')||'{}')||{}}catch(e){}
 rec.bag=rec.bag||{};
+if(rec.giftDay&&rec.gEarn==null){const d0=new Date(),t0=d0.getFullYear()+'-'+(d0.getMonth()+1)+'-'+d0.getDate();if(rec.giftDay===t0){rec.gEarn=1;rec.gUsed=1}}
+const giftLeft=()=>rec.giftDay===today()?Math.max(0,(rec.gEarn||0)-(rec.gUsed||0)):0;
 const saveRec=()=>{try{localStorage.setItem('psg3_rec',JSON.stringify(rec))}catch(e){}};
 const nPots=()=>lv===1?2:lv<DAILY?3:6;
 const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)]*(phase?PH[phase].drop:1)*(SEID==='mawei'?1.1:1);
@@ -740,7 +747,7 @@ function confetti(){
 function shop(){$('ovDbl').style.display=win?'':'none';$('ovDbl').disabled=!!dbl;['aIce','aTime','aHeat'].forEach(k=>$(k).style.display=win?'none':'');$('sIce').disabled=bank<15;$('sTime').disabled=bank<20;$('sHeat').disabled=bank<25;$('ovMore').style.display=win||fail==='full'?'none':'';$('ovAd').style.display=win?'none':'';$('ovMore').disabled=!inv.time}
 document.querySelector('#ad .rays').innerHTML=Array.from({length:12},(_,i)=>`<path d="M180 105L${180+260*Math.cos(i*Math.PI/6-.12)} ${105+260*Math.sin(i*Math.PI/6-.12)}L${180+260*Math.cos(i*Math.PI/6+.12)} ${105+260*Math.sin(i*Math.PI/6+.12)}z" fill="#fff4c2" opacity=".45"/>`).join('');
 // 5 秒广告：小狗扛牌走进来 → 把牌子插进地里 → 坐下摇尾巴
-function ad(done){
+function ad(done){if(!$('home').classList.contains('on'))runAd=true;
   $('ad').classList.add('on');
   const dog=$('aDog'),body=$('aBody'),sign=$('aSign'),dust=$('aDust'),bar=$('adBar');
   const G=380,SX=262,DX=108,o={fill:'forwards'};
@@ -772,7 +779,7 @@ $('aHeat').onclick=()=>ad(()=>{inv.heat++;save();hud();shop()});
 $('aIce').onclick=()=>ad(()=>{inv.ice++;save();hud();shop()});
 $('aTime').onclick=()=>ad(()=>{inv.time++;save();hud();shop()});
 const resume=()=>{ended=false;fullT=0;$('ov').classList.remove('on');hud()};
-$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=30*speed;save();resume()};
+$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;runTool=true;left+=30*speed;save();resume()};
 $('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=30*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
 const SUB={1:'先热热身',2:'再来一关',3:'每日挑战 · 难度飙升！'};
 function banner(done,t,sub){
@@ -781,7 +788,14 @@ function banner(done,t,sub){
   setTimeout(()=>{b.classList.remove('on');done()},lv===DAILY?2200:1500);
 }
 function enterEndless(){
-  endless=true;phase=4;{const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(rec.lastClear!==d){rec.streak=rec.lastClear===ys?(rec.streak||0)+1:1;rec.nClear=(rec.nClear||0)+1;rec.lastClear=d}}rec.clearDay=today();saveRec();left=ENDLESS;
+  endless=true;phase=4;{const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();if(rec.lastClear!==d){rec.streak=rec.lastClear===ys?(rec.streak||0)+1:1;rec.nClear=(rec.nClear||0)+1;rec.lastClear=d}}rec.clearDay=today();
+  {const d=today();if(rec.giftDay!==d){rec.giftDay=d;rec.gEarn=0;rec.gUsed=0}
+   const clean=!runAd,hard=clean&&!SEID&&!TRIAL&&!Object.values(runCh).some(v=>v>0)&&!runTool;
+   rec.gEarn=Math.max(rec.gEarn||0,1+(clean?1:0)+(hard?1:0));
+   if(clean)rec.nPerfClear=(rec.nPerfClear||0)+1;if(hard)rec.nHardClear=(rec.nHardClear||0)+1;
+   const lvB=hard?2:clean?1:0;if(rec.badgeDay!==d){rec.badgeDay=d;rec.badgeLv=0}if(lvB>rec.badgeLv){rec.badgeLv=lvB;rec.wear=hard?'h':'p'}
+   RUNB=lvB;if(lvB)setTimeout(()=>phaseToast(hard?'困难模式通关！':'完美通关！'),2300)}
+  saveRec();left=ENDLESS;
   pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});$('iHeat').classList.add('on');
   ended=true;banner(()=>{ended=false},'通关！','无尽模式 · 火炉全开');
 }
@@ -793,7 +807,7 @@ function finishRun(){
   $('ovT').textContent=newAll?'新纪录！':'本次成绩';$('stars').innerHTML='';$('ovN').textContent=got;
   const ri=$('runInfo');ri.style.display='';
   ri.innerHTML=`<span>无尽模式 <b>+${got-need()}</b></span><span>今日最佳 <b>${rec.dayBest}</b>${newDay?' ↑':''}</span><span>历史最佳 <b>${rec.best}</b>${newAll?' ↑':''}</span>`;
-  $('ovGift').style.display=rec.giftDay!==d&&rec.clearDay===d?'':'none';
+  upGift();if(RUNB)ri.innerHTML+=`<span><svg style="width:20px;height:20px;vertical-align:-4px"><use href="#${RUNB===2?'icMedalH':'icMedalP'}"/></svg> ${RUNB===2?'困难模式通关':'完美通关'}</span>`;
   $('ovGo').innerHTML=`<span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#retry"/></svg>再来一次</span>`;$('ovGo').setAttribute('aria-label','再来一次');
   shop();celebrate(()=>$('ov').classList.add('on'));
 }
@@ -895,8 +909,9 @@ const specLook=sp=>sp.c?{c:sp.c,a:sp.a}:null;
 const specSVG=(sp,dark)=>{const A=artOf(sp.id);if(A)return `<svg viewBox="0 0 ${A.w} ${A.h}"${dark?' style="filter:brightness(0) opacity(.25)"':''}><image href="${artURL(A,0)}" width="${A.w}" height="${A.h}"/></svg>`;return coneTag(specLook(sp),{sx:sp.sx,sy:Math.min(sp.sy||1,1.3),dark})};
 applySkins();
 function rollSpec(){let r=Math.random(),k=0;while(k<3&&r>RW[k]){r-=RW[k];k++}const pool=SPEC.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
+function upGift(){const n=giftLeft();$('ovGift').style.display=n?'':'none';$('ovGift').innerHTML=`<svg><use href="#box"/></svg>领取今日盲盒${n>1?'（还有 '+n+' 个）':''}`}
 $('ovGift').onclick=()=>{
-  const d=today();if(rec.giftDay===d)return;rec.giftDay=d;const sp=rollSpec();lastSpec=sp;rec.bag[sp.id]=(rec.bag[sp.id]||0)+1;saveRec();$('ovGift').style.display='none';
+  if(!giftLeft())return;rec.gUsed=(rec.gUsed||0)+1;const sp=rollSpec();lastSpec=sp;rec.bag[sp.id]=(rec.bag[sp.id]||0)+1;saveRec();upGift();
   const g=$('gift');$('gBox').style.display='';$('gOut').style.display='none';g.classList.add('on');
   const box=$('gBox');box.getAnimations().forEach(a=>a.cancel());
   box.animate([{transform:'rotate(0)'},{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-10deg) scale(1.05)'},{transform:'rotate(10deg) scale(1.1)'},{transform:'scale(1.25)'}],{duration:1300,easing:'ease-in'}).onfinish=()=>{
@@ -910,7 +925,7 @@ $('gOk').onclick=()=>{$('gift').classList.remove('on');openBag()};
 $('gUse').onclick=()=>{if(lastSpec){rec.skin.use.cone='sp_'+lastSpec.id;saveRec();applySkins();if(homeReady)drawStrip(false)}$('gift').classList.remove('on')};
 function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
-    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 3 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
+    return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天首次通关第 3 关领 1 个盲盒；不看广告通关（完美通关）再领 1 个；困难模式通关再领 1 个。无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(pick){$('probT').innerHTML=probHTML();
   $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${chPct(x.id,rec.ch[x.id])}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>${Object.keys(rec.trials).filter(k=>trN(k)>0).length?`<p class="bh">攒下的试用次数</p><div class="binv">${Object.keys(rec.trials).filter(k=>trN(k)>0).map(k=>`<span>${SPEC.find(x=>x.id===k).n} ×${trN(k)}</span>`).join('')}</div>`:''}`;
   {const ex=r=>{const cost=FRAG[r],left=SPEC.filter(x=>x.r===r&&!rec.bag[x.id]);return `<button class="skb" data-ex="${r}" style="width:auto;padding:0 10px;height:30px;font-size:13px" ${rec.frag<cost||!left.length?'disabled':''}>${cost} 片换${RAR[r][0]}试用</button>`};
@@ -935,7 +950,7 @@ function openShop(){
   draw();$('prep').classList.add('on');
 }
 function start(next){if(next)lv++;start2(false)}
-function start2(next,keep){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');document.querySelectorAll('.pop,.fly,.gburst,.tip').forEach(e=>e.remove());if(keep){TRIAL=keep.t;applySkins()}else if(tselOK()){TRIAL=rec.tsel;rec.trials[TRIAL]--;if(rec.trials[TRIAL]<=0){delete rec.trials[TRIAL];rec.tsel=null}saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
+function start2(next,keep){runAd=false;runTool=false;autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');document.querySelectorAll('.pop,.fly,.gburst,.tip').forEach(e=>e.remove());if(keep){TRIAL=keep.t;applySkins()}else if(tselOK()){TRIAL=rec.tsel;rec.trials[TRIAL]--;if(rec.trials[TRIAL]<=0){delete rec.trials[TRIAL];rec.tsel=null}saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
   // 商店买的概率只管这一局：开局时取出来，商店清零
   if(keep)runCh=keep.ch||{};else if(lv>=DAILY&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
   $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
@@ -948,9 +963,9 @@ $('iIce').onclick=()=>{if(paused||ended)return;
   if(arm){inv.ice++;arm=0;$('iIce').classList.remove('on');save();hud();return}
   if(!inv.ice){tip($('iIce'),'冰袋用完了<small>结算时可用松子或看广告补充</small>');return}
   if(!pots.some(p=>p.c&&!(p.c.f>0))){tip($('iIce'),'冰袋<small>冻住两个正在泡的罐子 4 秒</small>');return}
-  tip($('iIce'),'冰袋<small>点两个泡水罐冻住它们</small>');inv.ice--;arm=2;$('iIce').classList.add('on');save();hud()};
+  tip($('iIce'),'冰袋<small>点两个泡水罐冻住它们</small>');inv.ice--;runTool=true;arm=2;$('iIce').classList.add('on');save();hud()};
 $('iTime').onclick=()=>{if(paused||ended)return;if(!inv.time){tip($('iTime'),'沙漏用完了<small>结算时可用松子或看广告补充</small>');return}
-  inv.time--;left+=30*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +30 秒</small>')};
+  inv.time--;runTool=true;left+=30*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +30 秒</small>')};
 function flyAway(list){
   const b=cv.getBoundingClientRect();
   list.forEach((c,k)=>{const sz=c.r*2.5,el=coneImg(c.sp?spL(c.sp):LOOK,sz);document.body.appendChild(el);
@@ -979,7 +994,7 @@ function explode(c){
 }
 $('iHeat').onclick=()=>{if(paused||ended)return;
   if(!inv.heat){tip($('iHeat'),'小火炉用完了<small>结算时可用松子或看广告补充</small>');return}
-  inv.heat--;heat+=8;save();hud();$('iHeat').classList.add('on');tip($('iHeat'),'小火炉<small>8 秒内所有罐子泡得快一倍</small>')};
+  inv.heat--;runTool=true;heat+=8;save();hud();$('iHeat').classList.add('on');tip($('iHeat'),'小火炉<small>8 秒内所有罐子泡得快一倍</small>')};
 $('bPause').onclick=()=>{if(ended)return;paused=!paused;$('bPause').innerHTML=`<svg class="ico"><use href="#${paused?'play':'pause'}"/></svg>`;$('bPause').setAttribute('aria-label',paused?'继续':'暂停');$('pz').classList.toggle('on',paused)};
 $('pzGo').onclick=()=>{if(paused)$('bPause').click()};
 // 重新开始：这一局用的试用品种、商店买的概率都保留，不再扣一次
@@ -1142,23 +1157,29 @@ function lottoSpin(sp){const st=$('hStrip'),n=hsN(),w=n*HP,i0=hsIdx(st.scrollLef
   HS.raf=requestAnimationFrame(step)}
 $('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
 $('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}if(b.dataset.act==='frag'){$('info').classList.remove('on');openBag()}});
-function upGo(){const tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);$('hGo').textContent=tr?`开始（试用${tr.n}）`:'开始'}
+function upGo(){upBadge();const tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);$('hGo').textContent=tr?`开始（试用${tr.n}）`:'开始'}
 var homeReady=false;
 function showHome(){ended=true;homeReady=true;lv=1;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
   upGo();$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
 $('hGo').onclick=()=>start(false);
 $('ovHome').onclick=()=>showHome();
 $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')};
+function medalHTML(){const d=today(),lvB=rec.badgeDay===d?rec.badgeLv||0:0;
+  const m=(k,ic,name,n,ok)=>`<div class="md${ok?'':' off'}"><svg><use href="#${ic}"/></svg><b>${name}</b>累计 ${n} 次${ok?`<button class="skb" data-wear="${k}" ${rec.wear===k?'style="background:var(--amber)"':''}>${rec.wear===k?'佩戴中':'佩戴'}</button>`:'<br><small style="opacity:.6">今天还没拿到</small>'}</div>`;
+  return `<div class="medals">${m('p','icMedalP','完美通关',rec.nPerfClear||0,lvB>=1)}${m('h','icMedalH','困难模式通关',rec.nHardClear||0,lvB>=2)}</div><p class="nt" style="margin:0 2px 8px">完美通关：不看任何广告通关第 3 关。困难模式：用原色松果，不买道具松果、不用道具、不看广告通关。徽章当天有效，每天首次拿到还多送一个盲盒。</p>`}
+function upBadge(){const d=today(),lvB=rec.badgeDay===d?rec.badgeLv||0:0,w=rec.wear==='h'&&lvB>=2?'h':rec.wear==='p'&&lvB>=1?'p':null;
+  $('hBadge').innerHTML=w?`<span><svg><use href="#${w==='h'?'icMedalH':'icMedalP'}"/></svg>今日${w==='h'?'困难模式通关':'完美通关'}</span>`:''}
 function recHTML(){const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=SPEC.filter(x=>rec.bag[x.id]).length;
   const tile=(ic,v,l,vb)=>`<div class="st"><svg${vb?` viewBox="${vb}"`:''}><use href="#${ic}"/></svg><b>${v}</b><small>${l}</small></div>`;
   return `<div class="sthero"><svg><use href="#icTrophy"/></svg><div><small>历史最佳</small><b>${rec.best||0}</b></div><div><small>今日最佳</small><b>${rec.dayKey===d?rec.dayBest||0:0}</b></div></div>
   <div class="stgrid">${tile('icCal',rec.nClear||0,'通关天数')}${tile('flame',rec.lastClear===d||rec.lastClear===ys?rec.streak||0:0,'连续通关')}${tile('icStar',rec.nPerf||0,'累计完美','0 0 20 20')}${tile('seed',bank,'松子','0 0 20 28')}<div class="st stwide"><svg viewBox="0 0 20 20"><use href="#icStar"/></svg><b>${rec.maxCombo||0}</b><small>最高完美连击</small></div></div>
+  ${medalHTML()}
   <div class="stcol"><span>收集品种</span><b>${n} / ${SPEC.length}</b><div class="stbar"><i style="width:${n/SPEC.length*100}%"></i></div></div>`}
 function openInfo(t,html){$('infoT').textContent=t;$('infoB').innerHTML=html;$('info').classList.add('on')}
 $('infoX').onclick=()=>$('info').classList.remove('on');
 function setHTML(){const row=(k,n,on)=>`<div class="rk"><span>${k==='snd'?'🔊':'📳'}</span>${n}<button class="skb" data-set="${k}" style="width:72px;margin-left:auto;${on?'':'background:#bdb8af'}">${on?'开':'关'}</button></div>`;
   return row('snd','音效',SFX.on)+row('vib','震动',rec.vib!==0)+`<div class="rk" style="flex-wrap:wrap"><span>🎯</span>选关<div style="display:flex;gap:6px;margin-left:auto">${[1,2,3].map(k=>`<button class="skb" data-lv="${k}" style="width:auto;padding:0 10px" ${k>1&&!rec.lv1done&&k>(rec.warm||0)+1?'disabled':''}>第 ${k} 关</button>`).join('')}</div></div>`+'<p class="nt">天天泡松果 · 试玩版。震动只在部分安卓手机上有效。</p>'}
-$('infoB').addEventListener('click',e=>{const lb=e.target.closest('[data-lv]');if(lb){lv=+lb.dataset.lv;$('info').classList.remove('on');start(false);return}const b=e.target.closest('[data-set]');if(!b)return;if(b.dataset.set==='snd'){SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')}else{rec.vib=rec.vib===0?1:0;saveRec()}$('infoB').innerHTML=setHTML()});
+$('infoB').addEventListener('click',e=>{const wb=e.target.closest('[data-wear]');if(wb){rec.wear=rec.wear===wb.dataset.wear?null:wb.dataset.wear;saveRec();upBadge();$('infoB').innerHTML=recHTML();return}const lb=e.target.closest('[data-lv]');if(lb){lv=+lb.dataset.lv;$('info').classList.remove('on');start(false);return}const b=e.target.closest('[data-set]');if(!b)return;if(b.dataset.set==='snd'){SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')}else{rec.vib=rec.vib===0?1:0;saveRec()}$('infoB').innerHTML=setHTML()});
 document.querySelectorAll('.hside').forEach(el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const k=b.dataset.h,d=today();
   if(k==='set')openInfo('设置',setHTML());
   if(k==='rank')openInfo('好友排行榜',`<div class="rk"><span>🥇</span>我<b>${rec.dayKey===d?rec.dayBest||0:0}</b></div><p class="nt">今日最佳成绩。上线微信小游戏后，这里会显示你和微信好友的排名。</p>`);
