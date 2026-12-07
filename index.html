@@ -1085,7 +1085,7 @@ function cardHTML(sp){const tn=sp.id==='plain'?0:trN(sp.id),tri=tn>0,own=sp.id==
 let hsLock=null;
 function updPick(){const c=cur('cone'),tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);
   if(HS.lotto){$('hPick').innerHTML='转呀转……';return}
-  if(tr&&!hsLock){$('hPick').innerHTML=`<b style="color:#d0533f">试用 ${tr.n}（还剩 ${trN(tr.id)} 局）</b>：${tr.e}<br>🎨 ${VISN[tr.r]}`;return}
+  if(tr&&!hsLock){$('hPick').innerHTML=`<b style="color:#d0533f">试用 ${tr.n}（${trN(tr.id)} 次机会）</b>：${tr.e}<br>🎨 ${VISN[tr.r]}`;return}
   if(hsLock){$('hPick').innerHTML='<b style="color:#9a968a">？？？</b> 还没获得这个品种<br>每天通关领盲盒，有机会开到';return}
   $('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
 // 一格一格的转盘：卡片宽 84 + 间距 10，正中间的那张就是选中的
@@ -1136,7 +1136,7 @@ function lottoSpin(sp){const st=$('hStrip'),n=hsN(),w=n*HP,i0=hsIdx(st.scrollLef
   cancelAnimationFrame(HS.raf);HS.lotto=true;hsLock=null;updPick();$('hLot').disabled=true;
   const step=now=>{const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3.2),p=p0+D*e;st.scrollLeft=((p-w*.5)%w+w)%w+w*.5;hsTick();
     if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;const owned=!!rec.bag[sp.id];if(owned){rec.frag++}else{rec.trials[sp.id]=(rec.trials[sp.id]||0)+1;rec.tsel=sp.id}saveRec();applySkins();SFX.fanfare();drawStrip(true);upGo();updPick();
-      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p>${owned?`<p class="nt" style="text-align:center">这个品种你已经有了，获得 <svg class="fragic" viewBox="0 0 20 24"><use href="#icScale"/></svg> 松果碎片 ×1（现在 ${rec.frag} 片）<br>攒 5 片换一次史诗试用，10 片换一次传说试用</p>${rec.frag>=5?'<div class="go" style="margin-top:10px"><button data-act="frag">去背包兑换</button></div>':''}`:`<p class="nt" style="text-align:center">试用次数 +1，现在一共 ${trN(sp.id)} 局。可以攒着，在转盘上转到它就能用</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div>`}</div>`)}};
+      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p>${owned?`<p class="nt" style="text-align:center">这个品种你已经有了，获得 <svg class="fragic" viewBox="0 0 20 24"><use href="#icScale"/></svg> 松果碎片 ×1（现在 ${rec.frag} 片）<br>攒 5 片换一次史诗试用，10 片换一次传说试用</p>${rec.frag>=5?'<div class="go" style="margin-top:10px"><button data-act="frag">去背包兑换</button></div>':''}`:`<p class="nt" style="text-align:center">试用次数 +1，现在一共 ${trN(sp.id)} 次机会。可以攒着，在转盘上转到它就能用</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div>`}</div>`)}};
   HS.raf=requestAnimationFrame(step)}
 $('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
 $('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}if(b.dataset.act==='frag'){$('info').classList.remove('on');openBag()}});
