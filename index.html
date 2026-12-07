@@ -248,7 +248,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .hc.on{box-shadow:0 0 0 3px var(--amber),0 4px 0 rgba(80,50,20,.2);transform:translateY(-4px)}
 .hc em{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;background:var(--amber);color:#fff;border-radius:8px;padding:0 7px;white-space:nowrap}
 .hpick{margin:0;text-align:center;font-size:14px;line-height:1.35;min-height:38px;color:var(--ink);opacity:.85}
-.hgo{height:60px;border-radius:20px;background:var(--pine);color:var(--card);font-size:24px;box-shadow:0 5px 0 #2a4a34;box-shadow:0 5px 0 color-mix(in srgb,var(--pine) 60%,#000)}
+.hlot{height:40px;border-radius:14px;background:var(--card);color:var(--wood2);font-size:16px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 3px 0 rgba(80,50,20,.2)}.hlot svg{width:18px;height:18px;color:#d0533f}.hlot:disabled{opacity:.5}
+.hgo{height:56px;border-radius:20px;background:var(--pine);color:var(--card);font-size:24px;box-shadow:0 5px 0 #2a4a34;box-shadow:0 5px 0 color-mix(in srgb,var(--pine) 60%,#000)}
 .infob{text-align:left;font-size:16px;margin:8px 0 14px}
 .infob .rk{display:flex;align-items:center;gap:10px;background:var(--sky);border-radius:14px;padding:10px 12px;margin:6px 0}
 .infob .rk b{font-weight:400;font-size:22px;color:var(--pine);margin-left:auto}
@@ -268,9 +269,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <h1 class="htitle">天天泡松果</h1>
   <p class="hsub">今天你泡松果了吗？</p>
   <div class="hjar"><canvas id="hcv" aria-label="罐子里泡着的松果，点一点会冒泡泡"></canvas><span class="htap" id="hTap">点点我</span></div>
+  <button class="hgo" id="hGo">开始</button>
   <div class="hband"><div class="hstrip" id="hStrip" aria-label="选择出战的松果品种"></div></div>
   <p class="hpick" id="hPick"></p>
-  <button class="hgo" id="hGo">开始泡松果</button>
+  <button class="hlot" id="hLot"><svg viewBox="0 0 24 24"><use href="#play"/></svg>看广告抽一次 · 试用一局</button>
 </div>
 <div class="ov" id="info"><div class="card bcard"><h2 id="infoT"></h2><div id="infoB" class="infob"></div><div class="go"><button id="infoX">关闭</button></div></div></div>
 <div class="ov" id="ov"><div class="card">
@@ -690,7 +692,7 @@ function hud(){
 }
 let goNext=false;
 function finish(w,why){
-  if(ended)return;ended=true;arm=0;win=w;fail=why||'';goNext=w;if(w&&lv===1){rec.lv1done=1}saveRec();
+  if(ended)return;ended=true;if(TRIAL){TRIAL=null;applySkins()}arm=0;win=w;fail=why||'';goNext=w;if(w&&lv===1){rec.lv1done=1}saveRec();
   $('runInfo').style.display='none';$('ovGift').style.display='none';$('iIce').classList.remove('on');$('warn').classList.remove('on');
   $('ovT').textContent=w?'过关！':why==='full'?'罐子满了':'时间到';
   const r=got/need();$('stars').innerHTML=w?[1,2,3].map(k=>`<svg viewBox="0 0 20 20" style="opacity:${k===1||r>=1.15&&k===2||r>=1.35?1:.2}"><path d="M10 1l2.7 5.6 6.1.9-4.4 4.3 1 6.1L10 15l-5.4 2.9 1-6.1L1.2 7.5l6.1-.9z" fill="var(--amber)"/></svg>`).join(''):'';
@@ -763,7 +765,7 @@ function enterEndless(){
   ended=true;banner(()=>{ended=false},'通关！','无尽模式 · 火炉全开');
 }
 function finishRun(){
-  if(ended)return;ended=true;arm=0;win=true;fail='endless';goNext=false;$('iIce').classList.remove('on');$('warn').classList.remove('on');
+  if(ended)return;ended=true;if(TRIAL){TRIAL=null;applySkins()}arm=0;win=true;fail='endless';goNext=false;$('iIce').classList.remove('on');$('warn').classList.remove('on');
   const d=today();if(rec.dayKey!==d){rec.dayKey=d;rec.dayBest=0}
   const newDay=got>(rec.dayBest||0),newAll=got>(rec.best||0);
   rec.dayBest=Math.max(rec.dayBest||0,got);rec.best=Math.max(rec.best||0,got);saveRec();
@@ -797,7 +799,8 @@ rec.skin=rec.skin||{own:{},use:{theme:'wood',jar:'glass',cone:'plain'}};
 // 松果皮肤 = 商店皮肤 + 盲盒开出来的松果（开到即拥有）
 const list=k=>k==='cone'?SKINS.cone.concat(SPEC.map(sp=>({id:'sp_'+sp.id,n:sp.n,c:sp.c,a:sp.a,sx:sp.sx,sy:sp.sy,spec:sp})).sort((a,b)=>(rec.bag[b.spec.id]?1:0)-(rec.bag[a.spec.id]?1:0))):SKINS[k];
 const owns=(k,it)=>it.spec?!!rec.bag[it.spec.id]:(!it.p||rec.skin.own[k+':'+it.id]);
-const cur=k=>list(k).find(x=>x.id===rec.skin.use[k]&&owns(k,x))||SKINS[k][0];
+var TRIAL=null;
+const cur=k=>{if(k==='cone'&&TRIAL){const it=list('cone').find(x=>x.id==='sp_'+TRIAL);if(it)return it}return list(k).find(x=>x.id===rec.skin.use[k]&&owns(k,x))||SKINS[k][0]};
 let JAR=SKINS.jar[0],CS={sx:1,sy:1};
 function applySkins(){
   const t=cur('theme'),R=document.documentElement;
@@ -901,7 +904,7 @@ function openShop(){
   draw();$('prep').classList.add('on');
 }
 function start(next){if(next)lv++;start2(false)}
-function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
+function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(rec.trial){TRIAL=rec.trial;rec.trial=null;saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
   // 商店买的概率只管这一局：开局时取出来，商店清零
   if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
   $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
@@ -1043,10 +1046,12 @@ addEventListener('pointerup',()=>{if(HD.on){HC.vx=Math.max(-2500,Math.min(2500,H
 // 品种横条：首尾相接，可以一直滑
 const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
 const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
-function cardHTML(sp){const own=sp.id==='plain'||!!rec.bag[sp.id],rc=sp.r>0?RAR[sp.r][1]:null;
-  return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${isOn(sp)?'<em>出战</em>':''}</button>`}
+function cardHTML(sp){const tri=rec.trial===sp.id,own=sp.id==='plain'||!!rec.bag[sp.id]||tri,rc=sp.r>0?RAR[sp.r][1]:null;
+  return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${tri?'<em style="background:#d0533f">试用</em>':isOn(sp)?'<em>出战</em>':''}</button>`}
 let hsLock=null;
-function updPick(){const c=cur('cone');
+function updPick(){const c=cur('cone'),tr=rec.trial&&SPEC.find(x=>x.id===rec.trial);
+  if(HS.lotto){$('hPick').innerHTML='转呀转……';return}
+  if(tr&&!hsLock){$('hPick').innerHTML=`<b style="color:${RAR[tr.r][1]}">下一局试用</b> ${tr.n}：${tr.e}<br>🎨 ${VISN[tr.r]}`;return}
   if(hsLock){$('hPick').innerHTML='<b style="color:#9a968a">？？？</b> 还没获得这个品种<br>每天通关领盲盒，有机会开到';return}
   $('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
 // 一格一格的转盘：卡片宽 84 + 间距 10，正中间的那张就是选中的
@@ -1060,9 +1065,10 @@ function hsWrap(){const st=$('hStrip'),w=hsN()*HP;let d=0;if(st.scrollLeft<w*.5)
 HS.pend=0;HS.tt=0;
 function hsTick(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n;
   if(i!==HS.last){let d=Math.abs(i-HS.last);if(d>n/2)d=n-d;HS.pend=Math.min(4,HS.pend+d);HS.last=i}
-  const now=performance.now();if(HS.pend>0&&now-HS.tt>=34){const gap=now-HS.tt;HS.pend--;HS.tt=now;SFX.tick(gap<60?.8:1);if(gap>70)SFX.buzz(4)}}
+  const now=performance.now();if(HS.pend>0&&now-HS.tt>=34){const gap=now-HS.tt;HS.pend--;HS.tt=now;SFX.tick(gap<60?.8:1);SFX.buzz(gap<60?6:10)}}
 setInterval(()=>{if(HS.pend>0)hsTick()},17);
 function hsSelect(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n,sp=CARDS()[i];
+  if(sp.id===rec.trial){hsLock=null;updPick();return}
   if(sp.id!=='plain'&&!rec.bag[sp.id]){hsLock=sp.id;updPick();return}
   hsLock=null;const want=sp.id==='plain'?'plain':'sp_'+sp.id;
   if(rec.skin.use.cone!==want){rec.skin.use.cone=want;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick()}
@@ -1073,7 +1079,7 @@ function hsGlide(){cancelAnimationFrame(HS.raf);let last=performance.now();
     if(HS.snap!=null){const d=HS.snap-st.scrollLeft;st.scrollLeft+=d*Math.min(1,dt*.016);if(Math.abs(d)<1.5||Math.abs(HS.snap-st.scrollLeft)<1.5){st.scrollLeft=HS.snap;HS.snap=null;HS.v=0;hsTick();hsSelect();return}}
     hsTick();HS.raf=requestAnimationFrame(step)};
   HS.raf=requestAnimationFrame(step)}
-$('hStrip').addEventListener('pointerdown',e=>{if(e.button)return;cancelAnimationFrame(HS.raf);HS.snap=null;HS.carry=HS.v;HS.drag=true;HS.x=e.clientX;HS.t=performance.now();HS.v=0;HS.dv=0;HS.moved=0});
+$('hStrip').addEventListener('pointerdown',e=>{if(e.button||HS.lotto)return;cancelAnimationFrame(HS.raf);HS.snap=null;HS.carry=HS.v;HS.drag=true;HS.x=e.clientX;HS.t=performance.now();HS.v=0;HS.dv=0;HS.moved=0});
 addEventListener('pointermove',e=>{if(!HS.drag)return;const now=performance.now(),dx=e.clientX-HS.x,dt=Math.max(1,now-HS.t);
   $('hStrip').scrollLeft-=dx;hsWrap();hsTick();HS.dv=HS.dv*.6+(-dx/dt)*.4;HS.x=e.clientX;HS.t=now;HS.moved+=Math.abs(dx)});
 addEventListener('pointerup',()=>{if(!HS.drag)return;HS.drag=false;let v=performance.now()-HS.t>90?0:HS.dv;
@@ -1083,11 +1089,24 @@ addEventListener('pointercancel',()=>{if(HS.drag){HS.drag=false;hsGlide()}});
 let hsWheelT=0;
 $('hStrip').addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(HS.raf);HS.snap=null;$('hStrip').scrollLeft+=e.deltaX||e.deltaY;hsWrap();hsTick();clearTimeout(hsWheelT);hsWheelT=setTimeout(()=>{HS.v=0;hsGlide()},140)},{passive:false});
 // 轻点某张卡片：转到正中间并选中
-$('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||HS.moved>8)return;
+$('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||HS.moved>8||HS.lotto)return;
   const i=[...$('hStrip').querySelectorAll('.hc')].indexOf(b);HS.v=0;HS.snap=hsAt(i);hsGlide()});
+// 看广告抽一次：转盘飞快转几圈，停在抽中的品种上，下一局就用它（只用一局，不进背包）
+const TRW=[.45,.33,.17,.05];
+function rollTrial(){let r=Math.random(),k=0;while(k<3&&r>TRW[k]){r-=TRW[k];k++}const pool=SPEC.filter(x=>x.r===k);return pool[Math.floor(Math.random()*pool.length)]}
+function lottoSpin(sp){const st=$('hStrip'),n=hsN(),w=n*HP,i0=hsIdx(st.scrollLeft),ti=CARDS().findIndex(c=>c.id===sp.id);
+  const steps=3*n+((ti-i0)%n+n)%n,D=steps*HP,p0=hsAt(i0),T=3600+Math.random()*600,t0=performance.now();
+  cancelAnimationFrame(HS.raf);HS.lotto=true;hsLock=null;updPick();$('hLot').disabled=true;
+  const step=now=>{const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3.2),p=p0+D*e;st.scrollLeft=((p-w*.5)%w+w)%w+w*.5;hsTick();
+    if(t<1)HS.raf=requestAnimationFrame(step);else{HS.lotto=false;$('hLot').disabled=false;rec.trial=sp.id;saveRec();SFX.fanfare();drawStrip(true);
+      $('hGo').textContent='开始（试用'+sp.n+'）';updPick();
+      openInfo('抽中了！',`<div style="text-align:center"><div style="width:140px;height:140px;margin:0 auto">${specSVG(sp)}</div><span class="grar" style="--rc:${RAR[sp.r][1]};display:inline-block;margin:4px 0">${RAR[sp.r][0]}</span><h3 style="margin:4px 0;font-weight:400;font-size:26px;color:var(--pine)">${sp.n}</h3><p style="margin:4px 0;font-size:15px">${sp.e}</p><p class="nt" style="text-align:center">下一局用它泡松果，只能用一局</p><div class="go" style="margin-top:10px"><button data-act="go">现在就用</button></div></div>`)}};
+  HS.raf=requestAnimationFrame(step)}
+$('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
+$('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}});
 var homeReady=false;
 function showHome(){ended=true;homeReady=true;if(rec.lv1done&&lv<2)lv=2;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
-  $('hGo').textContent='开始';$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
+  $('hGo').textContent=rec.trial?'开始（试用'+SPEC.find(x=>x.id===rec.trial).n+'）':'开始';$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
 $('hGo').onclick=()=>start(false);
 $('ovHome').onclick=()=>showHome();
 $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')};
