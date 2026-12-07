@@ -235,8 +235,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .hjar{position:relative;flex:1;min-height:150px;margin:0 -4px}
 .hjar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
 .htap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:15px;color:var(--wood2);background:var(--card);border-radius:99px;padding:2px 12px;pointer-events:none;animation:beat 1.4s ease-in-out infinite;transition:opacity .4s}
-.hband{border-radius:26px;overflow:hidden;padding:6px 8px;background:rgba(142,95,53,.2);background:color-mix(in srgb,var(--wood2) 22%,transparent);box-shadow:inset 0 2px 6px rgba(80,50,20,.18)}
-.hstrip{display:flex;gap:10px;overflow:hidden;touch-action:pan-y;cursor:grab;padding:11px 4px 6px;border-radius:19px;background:rgba(142,95,53,.1);background:color-mix(in srgb,var(--wood2) 10%,transparent);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hband{position:relative;border-radius:26px;overflow:hidden;padding:6px 8px;background:rgba(142,95,53,.2);background:color-mix(in srgb,var(--wood2) 22%,transparent);box-shadow:inset 0 2px 6px rgba(80,50,20,.18)}
+.hband::before,.hband::after{content:"";position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;z-index:2;pointer-events:none}
+.hband::before{top:0;border-top:8px solid var(--amber)}.hband::after{bottom:0;border-bottom:8px solid var(--amber)}
+.hstrip{position:relative;display:flex;gap:10px;overflow:hidden;touch-action:pan-y;cursor:grab;padding:11px 4px 6px;border-radius:19px;background:rgba(142,95,53,.1);background:color-mix(in srgb,var(--wood2) 10%,transparent);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hstrip::-webkit-scrollbar{display:none}
 .hc{flex:none;width:84px;height:84px;border-radius:18px;background:var(--card);border:3px solid #e2d3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:6px 4px;transition:transform .15s}
 .hc[style*="--rc"]{border-color:var(--rc);background:#fff8ea;background:color-mix(in srgb,var(--rc) 16%,var(--card))}
@@ -454,10 +456,11 @@ function cone(open,sc,ruined,cx,cy){return coneOld(open,sc,ruined,cx,cy)}
 const SFX=(()=>{let ctx=null,on=rec.snd!==0;
   const ac=()=>{if(!on)return null;try{if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch(e){ctx=null}return ctx};
   const tone=(f0,f1,d,type,v,dl=0)=>{const c=ac();if(!c)return;const t=c.currentTime+dl,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)};
-  const noise=(d,v,f,dl=0)=>{const c=ac();if(!c)return;const t=c.currentTime+dl,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const sr=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();fl.type='lowpass';fl.frequency.value=f;g.gain.value=v;sr.buffer=b;sr.connect(fl);fl.connect(g);g.connect(c.destination);sr.start(t)};
+  const noise=(d,v,f,dl=0,ft='lowpass')=>{const c=ac();if(!c)return;const t=c.currentTime+dl,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const sr=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();fl.type=ft;fl.frequency.value=f;g.gain.value=v;sr.buffer=b;sr.connect(fl);fl.connect(g);g.connect(c.destination);sr.start(t)};
   const buzz=ms=>{if(rec.vib===0)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
   return{get on(){return on},set on(v){on=v;rec.snd=v?1:0;saveRec();if(v)ac()},
     click:()=>tone(760,640,.05,'triangle',.05),
+    tick:()=>{const k=.97+Math.random()*.06;noise(.014,.22,3200*k,0,'highpass');tone(3150*k,3050*k,.045,'sine',.045);tone(4870*k,4790*k,.03,'sine',.025);tone(230*k,150,.03,'triangle',.07);buzz(3)},
     pick:()=>tone(420,640,.07,'sine',.1),
     plop:()=>{tone(620,150,.14,'sine',.22);noise(.08,.05,1800,.02)},
     bubble:()=>{for(let k=0;k<4;k++){const f=500+Math.random()*700;tone(f,f*1.6,.07,'sine',.07,k*.06+Math.random()*.03)}},
@@ -1041,30 +1044,45 @@ const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].conc
 const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
 function cardHTML(sp){const own=sp.id==='plain'||!!rec.bag[sp.id],rc=sp.r>0?RAR[sp.r][1]:null;
   return `<button class="hc${own?'':' lock'}${isOn(sp)?' on':''}" data-id="${sp.id}"${own&&rc?` style="--rc:${rc}"`:''} aria-label="${own?sp.n:'未获得的品种'}">${sp.id==='plain'?coneTag(null):specSVG(sp,!own)}${own?'':'<i>？</i>'}<b>${own?sp.n:'？？？'}</b>${isOn(sp)?'<em>出战</em>':''}</button>`}
-function updPick(){const c=cur('cone');$('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
+let hsLock=null;
+function updPick(){const c=cur('cone');
+  if(hsLock){$('hPick').innerHTML='<b style="color:#9a968a">？？？</b> 还没获得这个品种<br>每天通关领盲盒，有机会开到';return}
+  $('hPick').innerHTML=c.spec?`<b style="color:${RAR[c.spec.r][1]}">${RAR[c.spec.r][0]}</b> ${c.spec.n}：${c.spec.e}<br>🎨 ${VISN[c.spec.r]}`:c.id==='plain'?'原色松果：没有特殊效果<br>🎨 '+VISN[0]:`${c.n}（装扮）：没有特殊效果`}
+// 一格一格的转盘：卡片宽 84 + 间距 10，正中间的那张就是选中的
+const HP=94,HS={drag:false,x:0,t:0,v:0,dv:0,carry:0,moved:0,raf:0,snap:null,last:-1};
+const hsN=()=>CARDS().length,hsIdx=sl=>Math.round((sl+$('hStrip').clientWidth/2-46)/HP),hsAt=i=>46+i*HP-$('hStrip').clientWidth/2;
 function drawStrip(keep){const st=$('hStrip'),one=CARDS().map(cardHTML).join(''),sl=st.scrollLeft;st.innerHTML=one+one+one;
-  const w=st.scrollWidth/3;if(keep)st.scrollLeft=sl;else{const on=st.querySelectorAll('.hc')[CARDS().length+Math.max(0,CARDS().findIndex(isOn))];st.scrollLeft=on?on.offsetLeft-st.clientWidth/2+on.offsetWidth/2:w}
+  if(keep)st.scrollLeft=sl;else{const i=hsN()+Math.max(0,CARDS().findIndex(isOn));st.scrollLeft=hsAt(i);HS.last=i%hsN();hsLock=null}
   updPick()}
-// 自己处理拖动和惯性：一甩就一直滑，再慢慢停下；首尾相接
-const HS={drag:false,x:0,t:0,v:0,dv:0,carry:0,moved:0,raf:0};
-const hsWrap=()=>{const st=$('hStrip'),w=st.scrollWidth/3;if(!w)return;if(st.scrollLeft<w*.5)st.scrollLeft+=w;else if(st.scrollLeft>w*1.5)st.scrollLeft-=w};
+function hsWrap(){const st=$('hStrip'),w=hsN()*HP;let d=0;if(st.scrollLeft<w*.5)d=w;else if(st.scrollLeft>w*1.5)d=-w;if(d){st.scrollLeft+=d;if(HS.snap!=null)HS.snap+=d}}
+// 每有一张卡片经过中间就“咔嗒”一下
+function hsTick(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n;if(i!==HS.last){HS.last=i;SFX.tick()}}
+function hsSelect(){const n=hsN(),i=((hsIdx($('hStrip').scrollLeft)%n)+n)%n,sp=CARDS()[i];
+  if(sp.id!=='plain'&&!rec.bag[sp.id]){hsLock=sp.id;updPick();return}
+  hsLock=null;const want=sp.id==='plain'?'plain':'sp_'+sp.id;
+  if(rec.skin.use.cone!==want){rec.skin.use.cone=want;saveRec();applySkins();drawStrip(true);SFX.pick()}else updPick()}
 function hsGlide(){cancelAnimationFrame(HS.raf);let last=performance.now();
-  const step=now=>{const dt=Math.min(40,now-last);last=now;const st=$('hStrip');st.scrollLeft+=HS.v*dt;hsWrap();HS.v*=Math.pow(.962,dt/16);if(Math.abs(HS.v)>.015)HS.raf=requestAnimationFrame(step)};
+  const step=now=>{const dt=Math.min(40,now-last);last=now;const st=$('hStrip');
+    if(HS.snap==null){st.scrollLeft+=HS.v*dt;HS.v*=Math.pow(.962,dt/16);if(Math.abs(HS.v)<.22)HS.snap=hsAt(hsIdx(st.scrollLeft+HS.v*40))}
+    hsWrap();
+    if(HS.snap!=null){const d=HS.snap-st.scrollLeft;st.scrollLeft+=d*Math.min(1,dt*.016);if(Math.abs(d)<1.5||Math.abs(HS.snap-st.scrollLeft)<1.5){st.scrollLeft=HS.snap;HS.snap=null;HS.v=0;hsTick();hsSelect();return}}
+    hsTick();HS.raf=requestAnimationFrame(step)};
   HS.raf=requestAnimationFrame(step)}
-$('hStrip').addEventListener('pointerdown',e=>{if(e.button)return;cancelAnimationFrame(HS.raf);HS.carry=HS.v;HS.drag=true;HS.x=e.clientX;HS.t=performance.now();HS.v=0;HS.dv=0;HS.moved=0});
+$('hStrip').addEventListener('pointerdown',e=>{if(e.button)return;cancelAnimationFrame(HS.raf);HS.snap=null;HS.carry=HS.v;HS.drag=true;HS.x=e.clientX;HS.t=performance.now();HS.v=0;HS.dv=0;HS.moved=0});
 addEventListener('pointermove',e=>{if(!HS.drag)return;const now=performance.now(),dx=e.clientX-HS.x,dt=Math.max(1,now-HS.t);
-  $('hStrip').scrollLeft-=dx;hsWrap();HS.dv=HS.dv*.6+(-dx/dt)*.4;HS.x=e.clientX;HS.t=now;HS.moved+=Math.abs(dx)});
+  $('hStrip').scrollLeft-=dx;hsWrap();hsTick();HS.dv=HS.dv*.6+(-dx/dt)*.4;HS.x=e.clientX;HS.t=now;HS.moved+=Math.abs(dx)});
 addEventListener('pointerup',()=>{if(!HS.drag)return;HS.drag=false;let v=performance.now()-HS.t>90?0:HS.dv;
   if(v&&Math.sign(v)===Math.sign(HS.carry))v+=HS.carry*.9;else if(!v&&HS.moved<8)v=0;
-  HS.v=Math.max(-10,Math.min(10,v));HS.carry=0;hsGlide()});
-addEventListener('pointercancel',()=>{HS.drag=false});
-$('hStrip').addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(HS.raf);$('hStrip').scrollLeft+=e.deltaX||e.deltaY;hsWrap()},{passive:false});
-$('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||HS.moved>8)return;const id=b.dataset.id;
-  if(id!=='plain'&&!rec.bag[id]){shake(b);tip(b,'还没有这个品种<small>每天通关领盲盒，有机会开到</small>');return}
-  rec.skin.use.cone=id==='plain'?'plain':'sp_'+id;saveRec();applySkins();drawStrip(true);SFX.pick()});
+  HS.v=Math.max(-12,Math.min(12,v));HS.carry=0;if(HS.moved>=8)hsGlide()});
+addEventListener('pointercancel',()=>{if(HS.drag){HS.drag=false;hsGlide()}});
+let hsWheelT=0;
+$('hStrip').addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(HS.raf);HS.snap=null;$('hStrip').scrollLeft+=e.deltaX||e.deltaY;hsWrap();hsTick();clearTimeout(hsWheelT);hsWheelT=setTimeout(()=>{HS.v=0;hsGlide()},140)},{passive:false});
+// 轻点某张卡片：转到正中间并选中
+$('hStrip').addEventListener('click',e=>{const b=e.target.closest('.hc');if(!b||HS.moved>8)return;
+  const i=[...$('hStrip').querySelectorAll('.hc')].indexOf(b);HS.v=0;HS.snap=hsAt(i);hsGlide()});
 var homeReady=false;
 function showHome(){ended=true;homeReady=true;if(rec.lv1done&&lv<2)lv=2;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
-  $('hGo').textContent='开始';$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');drawStrip(false);$('home').classList.add('on')}
+  $('hGo').textContent='开始';$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
 $('hGo').onclick=()=>start(false);
 $('ovHome').onclick=()=>showHome();
 $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute')};
