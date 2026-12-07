@@ -121,7 +121,6 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="dock">
     <div class="tw"><button class="tool" id="iIce" aria-label="冰袋"><svg class="ico"><use href="#ice"/></svg><b id="nIce">1</b></button>冰袋</div>
     <div class="tw"><button class="tool" id="iTime" aria-label="沙漏" style="color:var(--wood2)"><svg class="ico"><use href="#hourglass"/></svg><b id="nTime">1</b></button>沙漏</div>
-    <div class="tw"><button class="tool" id="iScoop" aria-label="铲子"><svg class="ico"><use href="#scoop"/></svg><b id="nScoop">1</b></button>铲子</div>
     <div class="tw"><button class="tool" id="iHeat" aria-label="小火炉"><svg class="ico"><use href="#flame"/></svg><b id="nHeat">1</b></button>火炉</div>
   </div>
 </div>
@@ -136,7 +135,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .big svg{width:36px;height:50px}
 .stars{height:32px;display:flex;justify-content:center;gap:6px}
 .stars svg{width:30px;height:30px}
-.shop{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 10px}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 10px}
 .it{background:var(--sky);border-radius:16px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px}
 .it>svg{width:26px;height:26px}.it p{margin:0;font-size:18px;line-height:1.2}.it small{display:block;font-size:13px;opacity:.7}
 .buy{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:36px;border-radius:12px;background:var(--card);font-size:18px}
@@ -271,8 +270,6 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
       <button class="buy" id="sIce"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>15</button><button class="adb" id="aIce">看广告</button></div>
     <div class="it"><svg style="color:var(--wood2)"><use href="#hourglass"/></svg><p>沙漏<small>本关多 30 秒</small></p>
       <button class="buy" id="sTime"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>20</button><button class="adb" id="aTime">看广告</button></div>
-    <div class="it"><svg><use href="#scoop"/></svg><p>铲子<small>铲走大罐子里一半松果</small></p>
-      <button class="buy" id="sScoop"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>25</button><button class="adb" id="aScoop">看广告</button></div>
     <div class="it"><svg><use href="#flame"/></svg><p>小火炉<small>热水 8 秒，泡得快一倍</small></p>
       <button class="buy" id="sHeat"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>25</button><button class="adb" id="aHeat">看广告</button></div>
   </div>
@@ -530,8 +527,11 @@ cv.addEventListener('pointerdown',e=>{
   if(hit<0)return;
   const c=pile[hit];
   if(c.sp==='boom'){explode(c);return}
-  if(c.sp==='hong'){pile.splice(hit,1);heat=Math.max(heat,0)+5;$('iHeat').classList.add('on');gainAt(b.left+c.x,b.top+c.y,2,'火炉开启！');flyAway([c]);return}
-  if(c.sp==='time'){pile.splice(hit,1);left+=10*speed;bump($('timerP'));gainAt(b.left+c.x,b.top+c.y,0,'时间 +10 秒');flyAway([c]);return}
+  if(c.sp==='magnet'){pile.splice(hit,1);flyAway([c]);
+    const empty=pots.filter(q=>!q.c&&!q.inbound),near=pile.filter(o=>!o.sp).sort((a,b2)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b2.x-c.x,b2.y-c.y));
+    let n=0;empty.forEach((q,k)=>{const o=near[k];if(!o)return;pile.splice(pile.indexOf(o),1);q.inbound=true;n++;
+      setTimeout(()=>flyCone(o.z,b.left+o.x,b.top+o.y,q,()=>{q.inbound=false;q.c={z:o.z,e:0,f:0,t0:performance.now(),sp:null}},null),k*90)});
+    gainAt(b.left+c.x,b.top+c.y,0,n?`吸进 ${n} 颗！`:'罐子都满了…');return}
   if(c.sp==='perfect'){pile.splice(hit,1);flyAway([c]);let n=0;pots.forEach(q=>{if(q.c){harvest(q,3);n++}});if(!n)gainAt(b.left+c.x,b.top+c.y,0,'罐子都空着…');return}
   if(c.sp==='auto'){pile.splice(hit,1);autoT=10;flyAway([c]);gainAt(b.left+c.x,b.top+c.y,0,'自动捞起 10 秒');return}
   const p=pots.find(p=>!p.c&&!p.inbound);
@@ -669,7 +669,7 @@ const fmt=t=>{t=Math.max(0,Math.ceil(t/speed));return Math.floor(t/60)+':'+Strin
 function hud(){
   $('lv').textContent=lv;$('got').textContent=got;$('need').textContent=need();
   $('gbar').style.width=Math.min(100,got/need()*100)+'%';
-  $('nIce').textContent=inv.ice;$('nTime').textContent=inv.time;$('nScoop').textContent=inv.scoop;$('nHeat').textContent=inv.heat;
+  $('nIce').textContent=inv.ice;$('nTime').textContent=inv.time;$('nHeat').textContent=inv.heat;
   pots.forEach(p=>p.el.classList.toggle('armed',!!arm&&!!p.c&&!(p.c.f>0)));
 }
 let goNext=false;
@@ -698,7 +698,7 @@ function confetti(){
     el.animate([{transform:`translate(${cx0}px,${cy0}px) rotate(0) scale(.3)`,opacity:1},{transform:`translate(${x}px,${y}px) rotate(${360+Math.random()*360}deg) scale(1)`,opacity:1,offset:.45},{transform:`translate(${x+(Math.random()-.5)*40}px,${y+260}px) rotate(${720}deg) scale(.9)`,opacity:0}],{duration:1800+Math.random()*500,easing:'cubic-bezier(.15,.8,.4,1)'}).onfinish=()=>el.remove();
   }
 }
-function shop(){$('ovDbl').style.display=win?'':'none';$('ovDbl').disabled=!!dbl;['aIce','aTime','aScoop','aHeat'].forEach(k=>$(k).style.display=win?'none':'');$('sIce').disabled=bank<15;$('sTime').disabled=bank<20;$('sScoop').disabled=bank<25;$('sHeat').disabled=bank<25;$('ovMore').style.display=win||fail==='full'?'none':'';$('ovAd').style.display=win?'none':'';$('ovMore').disabled=!inv.time}
+function shop(){$('ovDbl').style.display=win?'':'none';$('ovDbl').disabled=!!dbl;['aIce','aTime','aHeat'].forEach(k=>$(k).style.display=win?'none':'');$('sIce').disabled=bank<15;$('sTime').disabled=bank<20;$('sHeat').disabled=bank<25;$('ovMore').style.display=win||fail==='full'?'none':'';$('ovAd').style.display=win?'none':'';$('ovMore').disabled=!inv.time}
 document.querySelector('#ad .rays').innerHTML=Array.from({length:12},(_,i)=>`<path d="M180 105L${180+260*Math.cos(i*Math.PI/6-.12)} ${105+260*Math.sin(i*Math.PI/6-.12)}L${180+260*Math.cos(i*Math.PI/6+.12)} ${105+260*Math.sin(i*Math.PI/6+.12)}z" fill="#fff4c2" opacity=".45"/>`).join('');
 // 5 秒广告：小狗扛牌走进来 → 把牌子插进地里 → 坐下摇尾巴
 function ad(done){
@@ -728,9 +728,7 @@ function ad(done){
 
 $('sIce').onclick=()=>{if(bank<15)return;bank-=15;inv.ice++;save();hud();shop()};
 $('sTime').onclick=()=>{if(bank<20)return;bank-=20;inv.time++;save();hud();shop()};
-$('sScoop').onclick=()=>{if(bank<25)return;bank-=25;inv.scoop++;save();hud();shop()};
 $('sHeat').onclick=()=>{if(bank<25)return;bank-=25;inv.heat++;save();hud();shop()};
-$('aScoop').onclick=()=>ad(()=>{inv.scoop++;save();hud();shop()});
 $('aHeat').onclick=()=>ad(()=>{inv.heat++;save();hud();shop()});
 $('aIce').onclick=()=>ad(()=>{inv.ice++;save();hud();shop()});
 $('aTime').onclick=()=>ad(()=>{inv.time++;save();hud();shop()});
@@ -837,14 +835,14 @@ const SPEC=[
 // 特殊松果：开局前用松子买，存在背包里；挑战中随机混进掉落，出现一个消耗一个
 const SPX=[
   {id:'boom',n:'爆炸松果',p:20,c:'#e8322a',ic:'💣',d:'点它炸掉周围一片松果，每颗 +1 松子'},
-  {id:'hong',n:'火炉松果',p:20,c:'#ff8c1a',ic:'🔥',d:'点它开火炉 5 秒，+2 松子'},
-  {id:'time',n:'沙漏松果',p:25,c:'#2f9cf0',ic:'⏳',d:'点它本局时间 +10 秒'},
+  {id:'magnet',n:'磁铁松果',p:30,c:'#12b5a5',ic:'🧲',d:'点它把大罐子里的松果一口气吸进所有空着的泡水罐'},
   {id:'perfect',n:'完美松果',p:35,c:'#ff4fa3',ic:'⭐',d:'点它把所有正在泡的松果按“完美”立刻捞起'},
   {id:'auto',n:'自动松果',p:40,c:'#7b4dff',ic:'🤖',d:'点它后 10 秒内，罐子到点自动按完美捞起'},
   {id:'jin',n:'金松果',p:30,c:'#ffc400',ic:'💰',d:'照常拿去泡，泡好后松子 ×3'}];
 // 商店买的是“下一局”道具松果的出现概率：每级 +2%，每种最多 5 级（10%）
 rec.ch=rec.ch||{};if(rec.sp){for(const k in rec.sp)if(rec.sp[k]>0)rec.ch[k]=Math.min(5,(rec.ch[k]||0)+rec.sp[k]);delete rec.sp;saveRec()}
 let runCh={};const CHMAX=5;
+{let ref=0;[['hong',20],['time',25]].forEach(([k,p])=>{if(rec.ch[k]){ref+=rec.ch[k]*p;delete rec.ch[k]}});if(ref){bank+=ref;save();saveRec()}}
 const spX=id=>SPX.find(x=>x.id===id)||{};
 const spL=id=>({c:spX(id).c,a:.95});
 function rollSpecial(){
@@ -871,7 +869,7 @@ function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
     return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(){$('probT').innerHTML=probHTML();
-  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['scoop','铲子','scoop'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${rec.ch[x.id]*2}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
+  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${rec.ch[x.id]*2}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
   $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}<br>🎨 ${VISN[sp.r]}</em>`:''}</div>`}).join('');
   $('bag').classList.add('on');
@@ -891,7 +889,7 @@ function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.r
   // 商店买的概率只管这一局：开局时取出来，商店清零
   if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
   $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
-  if(SEID==='baipi'){const k=['ice','time','scoop','heat'][Math.floor(Math.random()*4)],nm={ice:'冰袋',time:'沙漏',scoop:'铲子',heat:'小火炉'}[k],id={ice:'iIce',time:'iTime',scoop:'iScoop',heat:'iHeat'}[k];inv[k]++;save();setTimeout(()=>{hud();bump($(id));tip($(id),'白皮松果<small>送你 1 个'+nm+'</small>')},lv===2?2400:1700)}
+  if(SEID==='baipi'){const k=['ice','time','heat'][Math.floor(Math.random()*3)],nm={ice:'冰袋',time:'沙漏',heat:'小火炉'}[k],id={ice:'iIce',time:'iTime',heat:'iHeat'}[k];inv[k]++;save();setTimeout(()=>{hud();bump($(id));tip($(id),'白皮松果<small>送你 1 个'+nm+'</small>')},lv===2?2400:1700)}
   $('ov').classList.remove('on');hud();ended=true;banner(()=>{ended=false;for(let k=0;k<4;k++)setTimeout(spawn,k*180)})}
 $('ovGo').onclick=()=>start(goNext);
 $('ovDbl').onclick=()=>{if(dbl)return;ad(()=>{dbl=true;bank+=got;save();$('ovN').textContent=got*2;bump($('ovN'));shop()})};
@@ -929,13 +927,6 @@ function explode(c){
   const st=$('store');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');
   SFX.boom();flyAway(gone);gainAt(b.left+c.x,b.top+c.y,gone.length,'爆炸！');
 }
-$('iScoop').onclick=()=>{if(paused||ended)return;
-  if(!inv.scoop){tip($('iScoop'),'铲子用完了<small>结算时可用松子或看广告补充</small>');return}
-  if(pile.length<2){tip($('iScoop'),'铲子<small>大罐子里松果太少，先留着吧</small>');return}
-  inv.scoop--;save();hud();
-  pile.sort((a,b)=>a.y-b.y);const gone=pile.splice(0,Math.ceil(pile.length/2));
-  flyAway(gone);
-  tip($('iScoop'),'铲子<small>铲走了 '+gone.length+' 颗松果</small>')};
 $('iHeat').onclick=()=>{if(paused||ended)return;
   if(!inv.heat){tip($('iHeat'),'小火炉用完了<small>结算时可用松子或看广告补充</small>');return}
   inv.heat--;heat+=8;save();hud();$('iHeat').classList.add('on');tip($('iHeat'),'小火炉<small>8 秒内所有罐子泡得快一倍</small>')};
