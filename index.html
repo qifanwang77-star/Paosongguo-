@@ -313,7 +313,7 @@ const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)]*(phase?PH[phase].drop:1);
 const grade=c=>{const d=c.e-SIZES[c.z].T;return d<W.ok?0:d<W.good?1:d<W.perf?2:d<=W.perfEnd?3:d<=W.over?4:5};
 
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
-function cone(open,sc,ruined,cx,cy){
+function coneOld(open,sc,ruined,cx,cy){
   const base=ruined?'#7d786b':mix('#4a2c16','#b67b45',open),hi=ruined?'#a29d8f':mix('#7a5030','#f0c28a',open),line=ruined?'#5a564b':mix('#2c1a0c','#6e4524',open);
   let g='';const rows=8;
   for(let i=rows-1;i>=0;i--){
@@ -323,6 +323,145 @@ function cone(open,sc,ruined,cx,cy){
     if(i%2===0)g+=`<g transform="translate(0 ${y+4}) rotate(-90) scale(${k*.75} ${k*.8})">${s}</g>`;
   }
   return `<g transform="translate(${cx} ${cy}) scale(${sc})"><path d="M-2-56q2-8 6-10" stroke="${line}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-6" rx="9" ry="44" fill="${line}"/>${g}</g>`;
+}
+
+/* ---------- 精致松果：用 3D 螺旋鳞片渲染器预先画好 16 帧（张开 → 泡透合拢） ---------- */
+let CFR=null,CFA=.83,CFC=null;
+(function buildConeFrames(){
+try{
+const cv=document.createElement('canvas'),cx=cv.getContext('2d');
+let real=false;const SH=[{complete:false},{complete:false},{complete:false}],ST={complete:false};
+const N=104,GA=Math.PI*(3-Math.sqrt(5));
+const lerp=(a,b,t)=>a+(b-a)*t, deg=Math.PI/180;
+const sm=t=>t*t*(3-2*t);
+// 颜色：干燥 → 泡湿
+const COL={face:['#d9b48a','#8a5a36'],faceSh:['#b88c62','#6a4226'],faceHi:['#f4dcb8','#c79a6c'],stalk:['#8a5634','#4d2c18'],stalkSh:['#6a3e24','#38200f'],back:['#7c5638','#432816'],line:['#3a2717','#24150a']};
+const col=(k,w)=>{const [a,b]=COL[k],p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*w)).join(',')+')'};
+
+// 每片鳞片的固定参数（螺旋排列，参考实物：底部小而圆、中部最大近乎水平、顶部细长朝上）
+const S=Array.from({length:N},(_,k)=>{
+  const t=(k+.5)/N, th=k*GA;
+  const phiC=lerp(122,4,Math.pow(t,.45))*deg;                       // 合拢：紧贴果轴
+  const dOpen=(16+64*Math.sin(Math.PI*Math.min(t*1.02,1))*(1-.25*t))*deg; // 张开时外翻
+  const L=.2+.52*Math.sin(Math.PI*Math.pow(t,.7));
+  const w=.085+.165*Math.exp(-Math.pow((t-.38)/.32,2));
+  const beta=lerp(50,58,t)*deg;                                      // 鳞盾相对鳞柄向外弯
+  return{t,th,phiC,dOpen,L,w,beta,yb:-.86+1.56*t};
+});
+const Ld=(()=>{const v=[-.55,.55,.62],n=Math.hypot(...v);return v.map(x=>x/n)})();
+
+let W=0,H=0,dpr=1;
+function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width*dpr;H=r.height*dpr;cv.width=W;cv.height=H}
+
+function draw(open,wetOn,inWater,time,bare){
+  const wet=wetOn?Math.pow(1-open,1.2)*.55:0;
+  cx.clearRect(0,0,W,H);
+  const shelfY=H*.84;
+  if(!bare){
+  // 墙与木架
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f8f1e4');g.addColorStop(1,'#eadcc4');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='rgba(58,39,23,.08)';cx.beginPath();cx.ellipse(W*.53,shelfY-H*.01,W*.34,H*.02,0,0,7);cx.fill();
+  cx.fillStyle='#b98552';cx.fillRect(0,shelfY,W,H-shelfY);cx.fillStyle='#d9a86f';cx.fillRect(0,shelfY,W,H*.018);
+  cx.strokeStyle='#3a2717';cx.lineWidth=3*dpr;cx.beginPath();cx.moveTo(0,shelfY);cx.lineTo(W,shelfY);cx.stroke();
+  // 墙上淡影（漫画网点感）
+  cx.fillStyle='rgba(58,39,23,.06)';for(let y=H*.1;y<shelfY-10;y+=9*dpr)for(let x=W*.62+(y/9/dpr%2)*4.5*dpr;x<W*.95;x+=9*dpr){const r=1.4*dpr*Math.min(1,(x-W*.62)/(W*.3));cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+  }
+
+  const sc=Math.min(W,H)*.36, ox=W/2, oy=shelfY-sc*1.12;
+  const P=(p)=>[ox+p[0]*sc, oy-p[1]*sc];
+  const items=[];
+  for(const s of S){
+    const phi=s.phiC+s.dOpen*sm(open), pf=Math.min(phi+s.beta*(1-.72*sm(open)),132*deg);
+    const st=Math.sin(s.th),ct=Math.cos(s.th);
+    const rh=[st,0,ct], d=[rh[0]*Math.sin(phi),Math.cos(phi),rh[2]*Math.sin(phi)];
+    const n=[rh[0]*Math.sin(pf),Math.cos(pf),rh[2]*Math.sin(pf)];
+    const u=[ct,0,-st], v=[-rh[0]*Math.cos(pf),Math.sin(pf),-rh[2]*Math.cos(pf)];
+    const base=[rh[0]*.09,s.yb,rh[2]*.09], Lx=s.L*(.88+.24*sm(open)), tip=[base[0]+d[0]*Lx,base[1]+d[1]*Lx,base[2]+d[2]*Lx];
+    items.push({s,d,n,u,v,base,tip,z:tip[2]+n[2]*.05});
+  }
+  items.sort((a,b)=>a.z-b.z);
+  cx.fillStyle=col('back',wet);cx.strokeStyle=col('line',wet);cx.lineWidth=2.4*dpr;
+  const a0=P([0,-.9]),a1=P([0,.7]);cx.beginPath();cx.fillStyle='#2a170c';cx.ellipse(ox,(a0[1]+a1[1])/2,sc*.2,(a0[1]-a1[1])/2,0,0,7);cx.fill();cx.stroke();
+  cx.lineJoin='round';cx.lineCap='round';
+  const add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+  const shape=[[0,1],[.8,.6],[1,.02],[.6,-.62],[0,-.85],[-.6,-.62],[-1,.02],[-.8,.6]];
+  const blob=(pts)=>{cx.beginPath();for(let i=0;i<=pts.length;i++){const p=pts[i%pts.length],q=pts[(i+1)%pts.length],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];if(!i)cx.moveTo(m[0],m[1]);else cx.quadraticCurveTo(p[0],p[1],m[0],m[1])}cx.closePath()};
+  const texFill=(im,O,X,Y,path,shade,wetK)=>{
+    cx.save();path();cx.clip();
+    cx.setTransform((X[0]-O[0])/im.width,(X[1]-O[1])/im.width,(Y[0]-O[0])/im.height,(Y[1]-O[1])/im.height,O[0],O[1]);
+    cx.drawImage(im,0,0);cx.setTransform(1,0,0,1,0,0);
+    cx.globalCompositeOperation='multiply';cx.fillStyle=`rgb(${Math.round(255*shade*(1-.42*wetK))},${Math.round(232*shade*(1-.55*wetK))},${Math.round(200*shade*(1-.62*wetK))})`;path();cx.fill();
+    cx.globalCompositeOperation='source-over';cx.restore()};
+  for(const it of items){
+    const {s,d,n,u,v,base,tip}=it, w=s.w, h=w*.9, th=w*(.45+.35*(1-Math.abs(n[2])));
+    const facing=n[2], light=n[0]*Ld[0]+n[1]*Ld[1]+n[2]*Ld[2], sl=d[0]*Ld[0]+d[1]*Ld[1]+d[2]*Ld[2];
+    cx.strokeStyle=col('line',wet);
+    // 鳞柄：楔形，越往外越宽
+    const q=[add(base,u,-w*.45),add(base,u,w*.45),add(tip,u,w*.88),add(tip,u,-w*.88)].map(P);
+    const qp=()=>{cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath()};
+    if(real&&ST.complete){texFill(ST,q[0],q[1],q[3],qp,Math.max(.35,Math.min(1,.62+.5*sl)),wet);cx.strokeStyle='rgba(40,22,10,.55)';cx.lineWidth=1*dpr;qp();cx.stroke()}
+    else{cx.fillStyle=col(sl>.1?'stalk':'stalkSh',wet);cx.lineWidth=2.2*dpr;qp();cx.fill();cx.stroke()}
+    // 鳞盾厚度（侧面）
+    const C=add(tip,n,th*.5), Cb=add(tip,n,-th*.5);
+    const ptsB=shape.map(([a,b])=>P(add(add(Cb,u,a*w),v,b*h)));
+    const im=SH[(s.th*7|0)%3];
+    if(real&&im.complete){const O=P(add(add(Cb,u,-w),v,h)),X=P(add(add(Cb,u,w),v,h)),Y=P(add(add(Cb,u,-w),v,-h));texFill(im,O,X,Y,()=>blob(ptsB),Math.max(.4,Math.min(.85,.5+.4*sl)),wet);cx.strokeStyle='rgba(40,22,10,.6)';cx.lineWidth=1*dpr;blob(ptsB);cx.stroke()}
+    else{cx.fillStyle=col('faceSh',wet);blob(ptsB);cx.fill();cx.lineWidth=2.4*dpr;cx.stroke()}
+    // 鳞盾正面
+    const pts=shape.map(([a,b])=>P(add(add(C,u,a*w),v,b*h)));
+    const front=facing>0;
+    if(real&&im.complete){
+      const O=P(add(add(C,u,-w),v,h)),X=P(add(add(C,u,w),v,h)),Y=P(add(add(C,u,-w),v,-h));
+      const shade=front?Math.max(.5,Math.min(1,.62+.5*light)):.38;
+      texFill(im,O,X,Y,()=>blob(pts),shade,wet);
+      // 鳞盾上缘受光、下缘暗
+      cx.save();blob(pts);cx.clip();const top=P(add(C,v,h)),bot=P(add(C,v,-h));const gr=cx.createLinearGradient(top[0],top[1],bot[0],bot[1]);
+      gr.addColorStop(0,'rgba(255,240,220,.18)');gr.addColorStop(.55,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(30,15,5,.35)');cx.fillStyle=gr;blob(pts);cx.fill();cx.restore();
+      cx.strokeStyle='rgba(40,22,10,.65)';cx.lineWidth=1.1*dpr;blob(pts);cx.stroke();
+      if(front&&facing>.2){const um=P(add(C,v,.08*h));const rg=cx.createRadialGradient(um[0],um[1],0,um[0],um[1],w*sc*.16);rg.addColorStop(0,'rgba(70,35,15,.8)');rg.addColorStop(1,'rgba(70,35,15,0)');cx.fillStyle=rg;cx.beginPath();cx.arc(um[0],um[1],w*sc*.16,0,7);cx.fill()}
+      if(wet>.2&&facing>.35){const gp=P(add(add(C,u,-.3),v,.45*h)),r=w*sc*.3;const rg=cx.createRadialGradient(gp[0],gp[1],0,gp[0],gp[1],r);rg.addColorStop(0,`rgba(255,255,255,${(wet-.2)*.45})`);rg.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=rg;cx.beginPath();cx.ellipse(gp[0],gp[1],r,r*.45,-.4,0,7);cx.fill()}
+      continue;
+    }
+    cx.fillStyle=front?col(light>.3?'face':'faceSh',wet):col('back',wet);
+    blob(pts);cx.fill();cx.stroke();
+    if(front&&facing>.12){
+      const hp=[[-.62,.5],[0,.84],[.62,.5],[.3,.3],[-.3,.3]].map(([a,b])=>P(add(add(C,u,a*w),v,b*h)));
+      cx.fillStyle=col('faceHi',wet);cx.beginPath();hp.forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.closePath();cx.fill();
+      const rl=[[-.9,.04],[0,.16],[.9,.04]].map(([a,b])=>P(add(add(C,u,a*w),v,b*h)));
+      cx.lineWidth=1.7*dpr;cx.beginPath();cx.moveTo(...rl[0]);cx.quadraticCurveTo(...rl[1],...rl[2]);cx.stroke();
+      const um=P(add(C,v,.1*h));cx.fillStyle=col('line',wet);cx.beginPath();cx.arc(um[0],um[1],Math.max(1.5*dpr,w*sc*.08*facing),0,7);cx.fill();
+      if(wet>.25&&facing>.4){const gp=P(add(add(C,u,-.35),v,.42*h));cx.fillStyle=`rgba(255,255,255,${(wet-.25)*.9})`;cx.beginPath();cx.ellipse(gp[0],gp[1],w*sc*.2,w*sc*.07,-.5,0,7);cx.fill()}
+    }
+  }
+  // 水
+  if(inWater){
+    const wy=oy+sc*.05,t=time/1000;
+    cx.fillStyle='rgba(124,196,198,.55)';cx.beginPath();cx.moveTo(0,wy);
+    for(let x=0;x<=W;x+=W/24)cx.lineTo(x,wy+Math.sin(x/W*9+t*2)*4*dpr);
+    cx.lineTo(W,shelfY);cx.lineTo(0,shelfY);cx.closePath();cx.fill();
+    cx.strokeStyle='#3a2717';cx.lineWidth=2.4*dpr;cx.beginPath();for(let x=0;x<=W;x+=W/24){const y=wy+Math.sin(x/W*9+t*2)*4*dpr;x?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+    for(let k=0;k<5;k++){const f=(t*.5+k/5)%1,x=ox+Math.sin(k*2.1)*sc*.5,y=shelfY-f*(shelfY-wy);cx.strokeStyle=`rgba(255,255,255,${1-f})`;cx.lineWidth=1.6*dpr;cx.beginPath();cx.arc(x,y,(2+k)*dpr,0,7);cx.stroke()}
+  }
+}
+
+
+W=320;H=400;dpr=1;cv.width=W;cv.height=H;
+const NF=16,cans=[];
+for(let i=0;i<NF;i++){draw(1-i/(NF-1),true,false,0,true);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(cv,0,0);cans.push(c)}
+// 统一裁边
+let x0=W,y0=H,x1=0,y1=0;
+for(const c of cans){const d=c.getContext('2d').getImageData(0,0,W,H).data;for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+x0=Math.max(0,x0-4);y0=Math.max(0,y0-4);x1=Math.min(W,x1+4);y1=Math.min(H,y1+4);
+const cw=x1-x0,ch=y1-y0;CFA=cw/ch;
+const out=cans.map(c=>{const o=document.createElement('canvas');o.width=cw;o.height=ch;o.getContext('2d').drawImage(c,x0,y0,cw,ch,0,0,cw,ch);return o});
+CFC=out[0];
+Promise.all(out.map(o=>new Promise(res=>o.toBlob(b=>res(URL.createObjectURL(b)),'image/png')))).then(u=>{CFR=u}).catch(()=>{});
+}catch(e){}
+})();
+function cone(open,sc,ruined,cx,cy){
+  if(!CFR)return coneOld(open,sc,ruined,cx,cy);
+  const i=Math.max(0,Math.min(CFR.length-1,Math.round((1-open)*(CFR.length-1)))),h=118*sc,w=h*CFA;
+  return `<image href="${CFR[i]}" x="${(cx-w/2).toFixed(1)}" y="${(cy-68*sc).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"${ruined?' style="filter:grayscale(1) brightness(.85)"':''}/>`;
 }
 // 罐子里用的松果位图（每种尺寸预渲染一次）
 const sprites=[];
@@ -372,7 +511,7 @@ function drawStore(){
   for(const c of pile){const im=sprites[c.z];if(!im.complete)continue;
     if(c.sp){const pr=c.r*(1.35+.12*Math.sin(tnow/160));const col=spX(c.sp).g||'255,215,80';
       const g=cx.createRadialGradient(c.x,c.y,c.r*.3,c.x,c.y,pr);g.addColorStop(0,`rgba(${col},.55)`);g.addColorStop(1,`rgba(${col},0)`);cx.fillStyle=g;cx.beginPath();cx.arc(c.x,c.y,pr,0,7);cx.fill()}
-    cx.save();cx.filter=c.sp?spF(c.sp):CF;cx.translate(c.x,c.y);cx.rotate(c.a);if(!c.sp)cx.scale(CS.sx,CS.sy);const s=c.r*2.55;cx.drawImage(im,-s/2,-s*.58,s,s*1.08);cx.restore();
+    cx.save();cx.filter=c.sp?spF(c.sp):CF;cx.translate(c.x,c.y);cx.rotate(c.a);if(!c.sp)cx.scale(CS.sx,CS.sy);if(CFC){const hh=c.r*2.75,ww=hh*CFA;cx.drawImage(CFC,-ww/2,-hh*.56,ww,hh)}else{const s=c.r*2.55;cx.drawImage(im,-s/2,-s*.58,s,s*1.08)}cx.restore();
     if(c.sp==='boom'){const fx=c.x+Math.sin(c.a)*c.r*1.3,fy=c.y-Math.cos(c.a)*c.r*1.3,k=4+3*Math.sin(tnow/60);cx.fillStyle='#ffd23f';cx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr2=i%2?k*.45:k;cx.lineTo(fx+Math.cos(a)*rr2,fy+Math.sin(a)*rr2)}cx.closePath();cx.fill()}}
   // 罐身正面：描边 + 高光 + 瓶口
   cx.strokeStyle=JAR.e;cx.lineWidth=3;rr(l-pad,top,r-l+pad*2,bot-top+pad,22);cx.stroke();
@@ -411,12 +550,12 @@ function flyCone(z,x0,y0,p,done,sp){
 function potSVG(p,now){
   const c=p.c;let back='',coneS='',front='',ring='';
   const jar=`<path d="M14 26h72v104q0 14-14 14H28q-14 0-14-14z" fill="var(--jg)" stroke="var(--je)" stroke-width="2.5"/>`;
-  const water=`<path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="var(--jw)" opacity=".32"/><path d="M16 62q34 6 68 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`;
+  const water=`<path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="var(--jw)" opacity=".22"/><path d="M16 62q34 6 68 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`;
   const shine=`<path d="M22 40v86" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/><rect x="10" y="20" width="80" height="9" rx="4.5" fill="var(--jl)" stroke="var(--jle)" stroke-width="1.5"/>`;
   if(c){
     const S=SIZES[c.z],d=c.e-S.T,ruined=d>W.over,open=Math.max(0,1-Math.min(c.e/S.T,1)),frozen=c.f>0;
     const age=(now-c.t0)/380,dy=age<1?-50*(1-age)*(1-age):0,bob=frozen?0:Math.sin(now/650+p.i*2)*1.2;
-    const sc=.42+c.z*.07;const cy0=86+bob+dy;coneS=`<g style="filter:${ruined?'none':c.sp?spF(c.sp):CF}" transform="translate(50 ${cy0}) scale(${CS.sx} ${Math.min(CS.sy,1.35)}) translate(-50 ${-cy0})">${cone(open,sc,ruined,50,cy0)}</g>`;
+    const sc=.42+c.z*.07;const cy0=80+bob+dy;coneS=`<g style="filter:${ruined?'none':c.sp?spF(c.sp):CF}" transform="translate(50 ${cy0}) scale(${CS.sx} ${Math.min(CS.sy,1.35)}) translate(-50 ${-cy0})">${cone(open,sc,ruined,50,cy0)}</g>`;
     // 计时圈：围着松果的一圈，清楚显示进度与完美区间
     const tot=S.T+W.over,R=33,C=2*Math.PI*R,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
     const arc=(a,b,col,w)=>`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`;
