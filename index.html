@@ -465,11 +465,10 @@ const SFX=(()=>{let ctx=null,on=rec.snd!==0;
   const buzz=ms=>{if(rec.vib===0)return;try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
   return{get on(){return on},set on(v){on=v;rec.snd=v?1:0;saveRec();if(v)ac()},
     click:()=>tone(760,640,.05,'triangle',.05),
-    // 像 iPhone 调闹钟滚轮那样的“嗒”：极短、带通滤波的一下，几乎没有余音
-    tick:(z=1)=>{const c=ac();if(!c)return;const t=c.currentTime,n=Math.floor(c.sampleRate*.012),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
-      for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,6);
-      const sr=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain(),f=2900+Math.random()*400;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=4;g.gain.value=.9*z;sr.buffer=b;sr.connect(bp);bp.connect(g);g.connect(c.destination);sr.start(t);
-      tone(1700,1500,.014,'sine',.05*z);tone(150,110,.018,'sine',.05*z)},
+    // 极短的“嗒”：约 3 毫秒的一下脉冲，没有任何余音，像很致密的金属轻轻碰一下
+    tick:(z=1)=>{const c=ac();if(!c)return;const t=c.currentTime,n=Math.max(8,Math.floor(c.sampleRate*.003)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);
+      for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+      const sr=c.createBufferSource(),hp=c.createBiquadFilter(),g=c.createGain();hp.type='highpass';hp.frequency.value=2200+Math.random()*600;g.gain.value=1.1*z;sr.buffer=b;sr.connect(hp);hp.connect(g);g.connect(c.destination);sr.start(t)},
     buzz,
     pick:()=>tone(420,640,.07,'sine',.1),
     plop:()=>{tone(620,150,.14,'sine',.22);noise(.08,.05,1800,.02)},
