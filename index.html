@@ -972,7 +972,7 @@ function homeFrame(i,a){a=Math.round(a*20)/20;const k=i+'|'+a;if(HF[k])return HF
   g.globalCompositeOperation='multiply';g.globalAlpha=a;g.fillStyle='#7a4a26';g.fillRect(0,0,CFW,CFH);
   g.globalCompositeOperation='color';g.globalAlpha=a*.5;g.fillStyle='#6b3e1f';g.fillRect(0,0,CFW,CFH);
   g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(f,0,0);return HF[k]=o}
-const hcv=$('hcv'),hg=hcv.getContext('2d');let HB=[],hSq=0,hLast=0,hBub=0;const HC={y:null,vy:0,a:.2,va:0,rest:.25};const hT0=performance.now();
+const hcv=$('hcv'),hg=hcv.getContext('2d');let HB=[],hSq=0,hLast=0,hBub=0;const HC={x:null,y:null,vx:0,vy:0,a:.2,va:0,rest:.25,B:null};const HD={on:false,cand:false,px:0,py:0,sx:0,sy:0,t:0,vx:0,vy:0,ox:0,oy:0};const hT0=performance.now();
 function drawHome(now){
   const r=Math.min(2,devicePixelRatio||1),W2=hcv.clientWidth,H2=hcv.clientHeight;if(!W2||!H2)return;
   if(hcv.width!==Math.round(W2*r)||hcv.height!==Math.round(H2*r)){hcv.width=Math.round(W2*r);hcv.height=Math.round(H2*r)}
@@ -989,20 +989,31 @@ function drawHome(now){
   const wy=y0+jh*(1.03-.99*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
   for(let i=0;i<=24;i++){const x=x0+jw*i/24;hg.lineTo(x,wy+Math.sin(now/700+i*.7)*2.2*(.4+.6*lvl))}hg.lineTo(x0+jw,y0+jh);hg.lineTo(x0,y0+jh);hg.closePath();hg.fill();hg.globalAlpha=1;
   // 松果：张开时约占罐宽 3/4。水涨它就浮上去，水退它就掉下来，落地会歪、会弹一下
-  const L=jw*.75/CFA,bot=y0+jh-L*.46-4,flo=Math.min(bot,Math.max(wy+L*.2,y0+L*.52+8));
-  if(HC.y==null)HC.y=bot;
-  const inWater=HC.y>=flo-2&&wy<bot;
-  if(inWater){HC.vy+=(-(HC.y-flo)*14-HC.vy*4)*dt;HC.va+=(-(HC.a-Math.sin(now/1300)*.18)*1.2-HC.va*.9)*dt+Math.sin(now/470)*.25*dt}
-  else HC.vy+=700*dt;
-  HC.y+=HC.vy*dt;HC.a+=HC.va*dt;HC.a=Math.atan2(Math.sin(HC.a),Math.cos(HC.a));
-  // 上边界：顶到盖子下面就弹回来
-  const top=y0+L*.55+10;if(HC.y<top){HC.y=top;if(HC.vy<0)HC.vy=-HC.vy*.35}
-  if(HC.y>bot){const hit=HC.vy;HC.y=bot;if(hit>60){HC.vy=-hit*.28;HC.va+=(Math.random()-.5)*Math.min(5,hit/90);HC.rest=(Math.random()-.5)*.9}else HC.vy=0}
-  if(HC.y>=bot-1&&!inWater){HC.va+=((HC.rest-HC.a)*9-HC.va*5)*dt}
-  const cy=HC.y;
+  const L=jw*.75/CFA,w0=L*CFA,ca=Math.abs(Math.cos(HC.a)),sa=Math.abs(Math.sin(HC.a));
+  // 转起来以后外框会变，边界跟着角度算
+  const hx=.45*(w0*ca+L*sa),hy=.46*(w0*sa+L*ca);
+  const xmin=Math.min(W2/2,x0+hx+4),xmax=Math.max(W2/2,x0+jw-hx-4),top=y0+hy+8,bot=y0+jh-hy-4;
+  HC.B={xmin,xmax,top,bot};
+  if(HC.y==null){HC.y=bot;HC.x=W2/2}
+  const flo=Math.min(bot,Math.max(wy+L*.2,top)),inWater=HC.y>=flo-2&&wy<bot;
+  if(HD.on){// 手指拖着走
+    HC.x=Math.max(xmin,Math.min(xmax,HD.px-HD.ox));HC.y=Math.max(top,Math.min(bot,HD.py-HD.oy));HC.vx=HD.vx;HC.vy=HD.vy;HC.va*=Math.pow(.5,dt);HC.a+=HC.va*dt;
+  }else{
+    if(inWater){HC.vy+=(-(HC.y-flo)*14-HC.vy*4)*dt;HC.vx*=Math.pow(.35,dt);HC.vx+=(W2/2-HC.x)*.4*dt;HC.va+=(-(HC.a-Math.sin(now/1300)*.18)*1.2-HC.va*.9)*dt+Math.sin(now/470)*.25*dt}
+    else{HC.vy+=700*dt;HC.vx*=Math.pow(.7,dt)}
+    HC.x+=HC.vx*dt;HC.y+=HC.vy*dt;HC.a+=HC.va*dt;
+    // 四周边界：撞到罐壁、盖子都会弹回来，撞墙还会带一点转
+    if(HC.x<xmin){HC.x=xmin;if(HC.vx<0){HC.va+=HC.vx*.004;HC.vx=-HC.vx*.4}}
+    if(HC.x>xmax){HC.x=xmax;if(HC.vx>0){HC.va+=HC.vx*.004;HC.vx=-HC.vx*.4}}
+    if(HC.y<top){HC.y=top;if(HC.vy<0)HC.vy=-HC.vy*.35}
+    if(HC.y>bot){const hit=HC.vy;HC.y=bot;if(hit>60){HC.vy=-hit*.28;HC.va+=(Math.random()-.5)*Math.min(5,hit/90);HC.rest=(Math.random()-.5)*.9}else HC.vy=0}
+    if(HC.y>=bot-1&&!inWater){HC.va+=((HC.rest-HC.a)*9-HC.va*5)*dt;HC.vx*=Math.pow(.05,dt)}
+  }
+  HC.a=Math.atan2(Math.sin(HC.a),Math.cos(HC.a));
+  const cy=HC.y,cx2=HC.x;
   // 主界面罐子里不再发金光，保持安静
   hSq*=Math.pow(.02,dt);const sq=hSq*Math.sin(now/45);
-  hg.save();hg.translate(W2/2,cy);hg.rotate(HC.a);if(FR){const br=.95*(1-Math.min(1,fi/15)),i0=Math.floor(fi),tt=fi-i0,w=L*CFA;hg.drawImage(homeFrame(i0,br),-w/2,-L/2,w,L);if(tt>.01&&i0<CFN-1){hg.globalAlpha=tt;hg.drawImage(homeFrame(i0+1,br),-w/2,-L/2,w,L);hg.globalAlpha=1}}hg.restore();
+  hg.save();hg.translate(cx2,cy);hg.rotate(HC.a);if(FR){const br=.95*(1-Math.min(1,fi/15)),i0=Math.floor(fi),tt=fi-i0,w=L*CFA;hg.drawImage(homeFrame(i0,br),-w/2,-L/2,w,L);if(tt>.01&&i0<CFN-1){hg.globalAlpha=tt;hg.drawImage(homeFrame(i0+1,br),-w/2,-L/2,w,L);hg.globalAlpha=1}}hg.restore();
   // 泡泡
   hBub-=dt;if(hBub<=0&&lvl>.3){hBub=.35+Math.random()*.5;HB.push({x:W2/2+(Math.random()-.5)*jw*.6,y:y0+jh-10,r:2+Math.random()*3,v:30+Math.random()*30,ph:Math.random()*6})}
   hg.strokeStyle='rgba(255,255,255,.8)';hg.lineWidth=1.4;
@@ -1013,9 +1024,18 @@ function drawHome(now){
   hg.strokeStyle='rgba(255,255,255,.65)';hg.lineWidth=6;hg.lineCap='round';hg.beginPath();hg.moveTo(x0+16,y0+rad+10);hg.lineTo(x0+16,y0+jh-rad-10);hg.stroke();
   rr2(x0+rad*.45,y0-13,jw-rad*.9,19,9);hg.fillStyle=JAR.l;hg.fill();hg.strokeStyle=JAR.le;hg.lineWidth=2;hg.stroke();
 }
-hcv.addEventListener('pointerdown',e=>{e.preventDefault();const b=hcv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
-  for(let k=0;k<12;k++)HB.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*30,r:2+Math.random()*5,v:50+Math.random()*80,ph:Math.random()*6});
-  HC.vy-=120;HC.va+=(x<hcv.clientWidth/2?1:-1)*(1+Math.random());SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
+// 按住松果可以拖来拖去（甩出去会撞罐壁弹回）；轻点就冒泡泡、给它一下转
+const hcPos=e=>{const b=hcv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+function hcTap(x,y){for(let k=0;k<12;k++)HB.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*30,r:2+Math.random()*5,v:50+Math.random()*80,ph:Math.random()*6});
+  HC.vy-=120;HC.va+=(x<(HC.x??hcv.clientWidth/2)?1:-1)*(1+Math.random());SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0}
+hcv.addEventListener('pointerdown',e=>{e.preventDefault();const [x,y]=hcPos(e);
+  if(HC.x!=null&&Math.hypot(x-HC.x,y-HC.y)<hcv.clientWidth*.22){HD.cand=true;HD.sx=x;HD.sy=y;HD.px=x;HD.py=y;HD.ox=x-HC.x;HD.oy=y-HC.y;HD.t=performance.now();HD.vx=HD.vy=0}
+  else hcTap(x,y)});
+addEventListener('pointermove',e=>{if(!HD.cand&&!HD.on)return;const [x,y]=hcPos(e),now=performance.now(),dt=Math.max(1,now-HD.t)/1000;
+  if(!HD.on&&Math.hypot(x-HD.sx,y-HD.sy)>6)HD.on=true;
+  if(HD.on){HD.vx=HD.vx*.5+((x-HD.px)/dt)*.5;HD.vy=HD.vy*.5+((y-HD.py)/dt)*.5;HD.va=(x-HD.px)*.002}
+  HD.px=x;HD.py=y;HD.t=now});
+addEventListener('pointerup',()=>{if(HD.on){HC.vx=Math.max(-2500,Math.min(2500,HD.vx));HC.vy=Math.max(-2500,Math.min(2500,HD.vy));HC.va+=HC.vx*.004;SFX.plop()}else if(HD.cand)hcTap(HD.sx,HD.sy);HD.on=HD.cand=false});
 // 品种横条：首尾相接，可以一直滑
 const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
 const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
