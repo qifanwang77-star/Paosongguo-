@@ -20,6 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:14px}
 .ico{width:100%;height:100%;display:block}
 .app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-rows:20fr 40fr 40fr;padding:env(safe-area-inset-top) 12px max(8px,env(safe-area-inset-bottom))}
+.app.six{grid-template-rows:17fr 30fr 53fr}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -489,7 +490,8 @@ SIZES.forEach((S,z)=>{const im=new Image();im.src='data:image/svg+xml;charset=ut
 /* ---------- 大罐子：松果仓（简单圆形物理） ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let CW=0,CH=0,dpr=1,J={};
 function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();CW=r.width;CH=r.height;cv.width=CW*dpr;cv.height=CH*dpr;
-  const jw=Math.min(CW*.78,CH*.95);J={l:(CW-jw)/2+10,r:(CW+jw)/2-10,top:CH*.1,bot:CH-8,lim:CH*.16,u:Math.min(jw,CH)}}
+  const wide=document.querySelector('.app').classList.contains('six'),jw=wide?Math.min(CW*.9,CH*1.5):Math.min(CW*.78,CH*.95);
+  J={l:(CW-jw)/2+10,r:(CW+jw)/2-10,top:CH*.1,bot:CH-8,lim:CH*.16,u:wide?Math.sqrt(jw*CH/1.16):Math.min(jw,CH)}}
 new ResizeObserver(size).observe(cv);
 function spawn(){
   const mx=maxSize();let z=0;const r=Math.random();
@@ -590,11 +592,11 @@ function potSVG(p,now){
       if(pre>0&&pre<.7){const k=1-pre/.7,ph=(now/260)%1;back+=`<circle cx="50" cy="${cy0-4}" r="${22+ph*16}" fill="none" stroke="#ffd23f" stroke-width="${2.5*(1-ph)+.5}" opacity="${(.35+.6*k)*(1-ph)}"/>`}
       if(d>=W.perf&&d<W.perf+.14)front+=`<circle cx="50" cy="${cy0-4}" r="34" fill="#fffbe0" opacity="${.85*(1-(d-W.perf)/.14)}"/>`}
     // 计时圈：围着松果的一圈，清楚显示进度与完美区间
-    const tot=S.T+W.over,R=33,C=2*Math.PI*R,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
-    const arc=(a,b,col,w)=>`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`;
+    const tot=S.T+W.over,R=34,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
+    const arc=(a,b,col,w,rr=R,cap='butt')=>{const C=2*Math.PI*rr;return `<circle cx="50" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="${cap}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`};
     const inP=d>=W.perf&&d<=W.perfEnd,ang=f(c.e)*2*Math.PI-Math.PI/2;
-    ring=`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6"/>${arc(S.T+W.ok,S.T+W.good,'#eadbc4',5)}${arc(S.T+W.good,S.T+W.perf,'#b9e3b0',5.5)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ff9f1c',9)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ffd66b',4)}${arc(S.T+W.perfEnd,S.T+W.over,'#eadbc4',5)}${arc(0,Math.min(c.e,tot),'rgba(58,39,23,.55)',2.5)}
-      <circle cx="${50+R*Math.cos(ang)}" cy="${cy+R*Math.sin(ang)}" r="${inP?6:4.5}" fill="${inP?'var(--amber)':'#fff'}" stroke="#3a2717" stroke-width="2"/>`;
+    ring=`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="10"/><circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(58,39,23,.12)" stroke-width="10"/>${arc(S.T+W.ok,S.T+W.good,'#f0c97a',8)}${arc(S.T+W.good,S.T+W.perf,'#7fcf86',8)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ff8a1a',12)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ffe066',5)}${arc(S.T+W.perfEnd,S.T+W.over,'#e8967e',8)}${arc(0,Math.min(c.e,tot),'#3a2717',4,R-8,'round')}
+      <circle cx="${50+R*Math.cos(ang)}" cy="${cy+R*Math.sin(ang)}" r="${inP?7.5:6}" fill="${inP?'var(--amber)':'#fff'}" stroke="#3a2717" stroke-width="2.6"/>`;
     if(inP){const tw=.55+.45*Math.sin(now/110);front+=`<use href="#star" x="66" y="36" width="12" height="12" opacity="${tw}"/><use href="#star" x="24" y="48" width="8" height="8" opacity="${1-tw*.6}"/>`}
     if(!ruined&&!frozen)for(let k=0;k<3;k++){const t=((now/1500+k/3+p.i*.27)%1);front+=`<circle cx="${40+k*9+Math.sin(t*8+k)*3}" cy="${130-t*60}" r="${1.2+t*1.6}" fill="none" stroke="#fff" stroke-width="1" opacity="${.45*(1-t)}"/>`}
     if(ruined)front+=`<path d="M40 52q4-8 0-14M56 48q4-8 0-14" stroke="#9a968a" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>`;
@@ -625,7 +627,7 @@ function drawPotCone(p){
   if(q.badge){g.setTransform(r*s2,0,0,r*s2,r*ox,r*oy);const bx=50+w*.36,by=q.cy0-h*.36,br=7;g.fillStyle='#fff';g.strokeStyle=q.glow;g.lineWidth=1.6;g.beginPath();g.arc(bx,by,br,0,7);g.fill();g.stroke();g.font='8.5px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(q.badge,bx,by+.4)}
 }
 function buildPots(){
-  pots=Array.from({length:nPots()},(_,i)=>({i,c:null}));
+  pots=Array.from({length:nPots()},(_,i)=>({i,c:null}));document.querySelector('.app').classList.toggle('six',nPots()===6);size();
   $('pots').innerHTML=pots.map(p=>`<div class="pot" role="button" tabindex="0" aria-label="泡水罐 ${p.i+1}" id="p${p.i}"><svg class="pb" viewBox="0 0 100 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg><canvas class="pc" aria-hidden="true"></canvas><svg class="pf" viewBox="0 0 100 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>`).join('');
   pots.forEach(p=>{p.el=$('p'+p.i);p.bk=p.el.querySelector('.pb');p.cv=p.el.querySelector('.pc');p.fr=p.el.querySelector('.pf');p.el.addEventListener('pointerdown',e=>{e.preventDefault();tapPot(p)});p.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapPot(p)}})});
 }
