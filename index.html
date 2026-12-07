@@ -302,6 +302,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
+<div class="ov" id="pz"><div class="card"><h2>暂停</h2><p style="margin:2px 0 14px;opacity:.7;font-size:15px">打得不顺手？可以重新来一局</p>
+  <div style="display:flex;flex-direction:column;gap:10px"><div class="go"><button id="pzGo"><span style="display:flex;align-items:center;gap:6px;font-size:22px"><svg style="width:24px;height:24px"><use href="#play"/></svg>继续</span></button></div>
+  <div class="go"><button class="alt" id="pzRe"><svg style="width:22px;height:22px"><use href="#retry"/></svg>重新开始</button><button class="alt" id="pzHome">🏠 回主界面</button></div></div>
+  <p style="margin:10px 0 0;font-size:12px;opacity:.55">重新开始不会再扣试用次数和商店买的概率；已经拿到的松子会留下</p></div></div>
 <div class="pht" id="pht"></div>
 <div class="lvb" id="lvb" aria-live="polite"><div class="lvt" id="lvt">第 1 关</div><div class="lvs" id="lvs"></div></div>
 <div class="winfx" id="winfx" aria-hidden="true"><div class="wr"></div><div class="wg"></div><div class="wt">胜利！</div></div>
@@ -919,9 +923,9 @@ function openShop(){
   draw();$('prep').classList.add('on');
 }
 function start(next){if(next)lv++;start2(false)}
-function start2(next){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');if(tselOK()){TRIAL=rec.tsel;rec.trials[TRIAL]--;if(rec.trials[TRIAL]<=0){delete rec.trials[TRIAL];rec.tsel=null}saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
+function start2(next,keep){autoT=0;heat=0;phase=0;endless=false;$('home').classList.remove('on');document.querySelectorAll('.pop,.fly,.gburst,.tip').forEach(e=>e.remove());if(keep){TRIAL=keep.t;applySkins()}else if(tselOK()){TRIAL=rec.tsel;rec.trials[TRIAL]--;if(rec.trials[TRIAL]<=0){delete rec.trials[TRIAL];rec.tsel=null}saveRec();applySkins()}if(paused){paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>'}
   // 商店买的概率只管这一局：开局时取出来，商店清零
-  if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
+  if(keep)runCh=keep.ch||{};else if(lv>=2&&!next){runCh=rec.ch;rec.ch={};saveRec()}else runCh={};
   $('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
   if(SEID==='baipi'){const k=['ice','time','heat'][Math.floor(Math.random()*3)],nm={ice:'冰袋',time:'沙漏',heat:'小火炉'}[k],id={ice:'iIce',time:'iTime',heat:'iHeat'}[k];inv[k]++;save();setTimeout(()=>{hud();bump($(id));tip($(id),'白皮松果<small>送你 1 个'+nm+'</small>')},lv===2?2400:1700)}
   $('ov').classList.remove('on');hud();ended=true;banner(()=>{ended=false;for(let k=0;k<4;k++)setTimeout(spawn,k*180)})}
@@ -964,7 +968,11 @@ function explode(c){
 $('iHeat').onclick=()=>{if(paused||ended)return;
   if(!inv.heat){tip($('iHeat'),'小火炉用完了<small>结算时可用松子或看广告补充</small>');return}
   inv.heat--;heat+=8;save();hud();$('iHeat').classList.add('on');tip($('iHeat'),'小火炉<small>8 秒内所有罐子泡得快一倍</small>')};
-$('bPause').onclick=()=>{if(ended)return;paused=!paused;$('bPause').innerHTML=`<svg class="ico"><use href="#${paused?'play':'pause'}"/></svg>`;$('bPause').setAttribute('aria-label',paused?'继续':'暂停')};
+$('bPause').onclick=()=>{if(ended)return;paused=!paused;$('bPause').innerHTML=`<svg class="ico"><use href="#${paused?'play':'pause'}"/></svg>`;$('bPause').setAttribute('aria-label',paused?'继续':'暂停');$('pz').classList.toggle('on',paused)};
+$('pzGo').onclick=()=>{if(paused)$('bPause').click()};
+// 重新开始：这一局用的试用品种、商店买的概率都保留，不再扣一次
+$('pzRe').onclick=()=>{$('pz').classList.remove('on');ended=true;start2(false,{t:TRIAL,ch:runCh})};
+$('pzHome').onclick=()=>{$('pz').classList.remove('on');paused=false;$('bPause').innerHTML='<svg class="ico"><use href="#pause"/></svg>';if(TRIAL){TRIAL=null;applySkins()}showHome()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!ended)$('bPause').click()});
 
 let last=performance.now();
