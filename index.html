@@ -1000,7 +1000,7 @@ function drawHome(now){
   if(HC.y>bot){const hit=HC.vy;HC.y=bot;if(hit>60){HC.vy=-hit*.28;HC.va+=(Math.random()-.5)*Math.min(5,hit/90);HC.rest=(Math.random()-.5)*.9}else HC.vy=0}
   if(HC.y>=bot-1&&!inWater){HC.va+=((HC.rest-HC.a)*9-HC.va*5)*dt}
   const cy=HC.y;
-  if(fi>21.5){const a=(fi-21.5)/1.5,g2=hg.createRadialGradient(W2/2,cy,L*.1,W2/2,cy,L*.75);g2.addColorStop(0,`rgba(255,236,150,${.7*a})`);g2.addColorStop(1,'rgba(255,200,60,0)');hg.fillStyle=g2;hg.beginPath();hg.arc(W2/2,cy,L*.75,0,7);hg.fill()}
+  // 主界面罐子里不再发金光，保持安静
   hSq*=Math.pow(.02,dt);const sq=hSq*Math.sin(now/45);
   hg.save();hg.translate(W2/2,cy);hg.rotate(HC.a);hg.scale(1+sq*.1,1-sq*.1);if(FR){const br=.95*(1-Math.min(1,fi/15)),i0=Math.floor(fi),tt=fi-i0,w=L*CFA;hg.drawImage(homeFrame(i0,br),-w/2,-L/2,w,L);if(tt>.01&&i0<CFN-1){hg.globalAlpha=tt;hg.drawImage(homeFrame(i0+1,br),-w/2,-L/2,w,L);hg.globalAlpha=1}}hg.restore();
   // 泡泡
