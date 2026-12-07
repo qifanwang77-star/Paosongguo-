@@ -308,7 +308,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 </div></div>
 <div class="ov" id="prep"><div class="card bcard"><h2>商店</h2>
   <div class="skbank"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="prBank">0</span></div>
-  <p class="prnote">买的是<b>下一局</b>里道具松果的出现概率：每买一次 +2%，每种最多 10%。道具松果整颗染色、带图标，混在掉落里。</p>
+  <p class="prnote">买的是<b>下一局</b>里道具松果的出现概率：每买一次 +0.5%，每种最多 2.5%（自动松果每次 +0.4%，最多 2%）。道具松果整颗染色、带图标，混在掉落里。</p>
   <div class="prlist" id="prList"></div>
   <div class="go"><button id="prGo">关闭</button></div></div></div>
 <div class="ov" id="skin"><div class="card bcard"><h2>装扮</h2>
@@ -858,7 +858,8 @@ const SPX=[
   {id:'perfect',n:'完美松果',p:35,c:'#ff4fa3',ic:'⭐',d:'点它把所有正在泡的松果按“完美”立刻捞起'},
   {id:'auto',n:'自动松果',p:40,c:'#7b4dff',ic:'🤖',d:'点它后 10 秒内，罐子到点自动按完美捞起'},
   {id:'jin',n:'金松果',p:30,c:'#ffc400',ic:'💰',d:'照常拿去泡，泡好后松子 ×3'}];
-// 商店买的是“下一局”道具松果的出现概率：每级 +2%，每种最多 5 级（10%）
+// 商店买的是“下一局”道具松果的出现概率：每级 +0.5%，每种最多 5 级（2.5%）；自动松果太强，每级 +0.4%，最多 2%
+const chStep=id=>id==='auto'?.004:.005,chPct=(id,n)=>+(n*chStep(id)*100).toFixed(1);
 rec.ch=rec.ch||{};if(rec.sp){for(const k in rec.sp)if(rec.sp[k]>0)rec.ch[k]=Math.min(5,(rec.ch[k]||0)+rec.sp[k]);delete rec.sp;saveRec()}
 let runCh={};const CHMAX=5;
 {let ref=0;[['hong',20],['time',25]].forEach(([k,p])=>{if(rec.ch[k]){ref+=rec.ch[k]*p;delete rec.ch[k]}});if(ref){bank+=ref;save();saveRec()}}
@@ -866,7 +867,7 @@ const spX=id=>SPX.find(x=>x.id===id)||{};
 const spL=id=>({c:spX(id).c,a:.95});
 function rollSpecial(){
   if(lv<2)return null;const m=(endless?1.5:1)*(SEID==='boom'?2:1);let r=Math.random();
-  for(const x of SPX){const p=(runCh[x.id]||0)*.02*m;if(r<p)return x.id;r-=p}return null}
+  for(const x of SPX){const p=(runCh[x.id]||0)*chStep(x.id)*m;if(r<p)return x.id;r-=p}return null}
 const specLook=sp=>sp.c?{c:sp.c,a:sp.a}:null;
 const specSVG=(sp,dark)=>{const A=artOf(sp.id);if(A)return `<svg viewBox="0 0 ${A.w} ${A.h}"${dark?' style="filter:brightness(0) opacity(.25)"':''}><image href="${artURL(A,0)}" width="${A.w}" height="${A.h}"/></svg>`;return coneTag(specLook(sp),{sx:sp.sx,sy:Math.min(sp.sy||1,1.3),dark})};
 applySkins();
@@ -888,7 +889,7 @@ function probHTML(){
   return RAR.map(([rn,rc],k)=>{const pool=SPEC.filter(x=>x.r===k);const each=(RW[k]*100/pool.length);
     return `<p><b style="color:${rc}">${rn}</b> 合计 ${(RW[k]*100).toFixed(0)}%：${pool.map(x=>x.n).join('、')}（每种约 ${each.toFixed(2)}%）</p>`}).join('')+'<p class="pn">每天通关第 2 关可免费领取 1 个盲盒，无需付费。开出的品种换上后，所有掉落的松果都会变成这个品种，并带上它的出战效果。越稀有的品种，泡水时变色越鲜明，越好掐点。</p>'}
 function openBag(){$('probT').innerHTML=probHTML();
-  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${rec.ch[x.id]*2}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
+  $('bagInv').innerHTML=`<p class="bh">道具</p><div class="binv">${[['ice','冰袋','ice'],['time','沙漏','hourglass'],['heat','小火炉','flame']].map(([k,n,ic])=>`<span><svg><use href="#${ic}"/></svg>${n} ×${inv[k]}</span>`).join('')}<span><svg viewBox="0 0 20 28"><use href="#seed"/></svg>松子 ${bank}</span></div><p class="bh">下一局的道具松果</p><div class="binv">${SPX.filter(x=>rec.ch[x.id]).map(x=>`<span>${x.ic} ${x.n} ${chPct(x.id,rec.ch[x.id])}%</span>`).join('')||'<span style="opacity:.6">还没买，可以去商店看看</span>'}</div>`;
   const n=SPEC.filter(x=>rec.bag[x.id]).length;$('bagN').textContent=`${n} / ${SPEC.length}`;
   $('bagGrid').innerHTML=SPEC.map(sp=>{const c=rec.bag[sp.id]||0,[rn,rc]=RAR[sp.r];return `<div class="bc${c?'':' no'}${SEID===sp.id?' use':''}" style="--rc:${rc}">${specSVG(sp,!c)}<p>${c?sp.n:'？？？'}</p><small>${rn}${c>1?' · ×'+c:''}${SEID===sp.id?' · 出战中':''}</small>${c?`<em>${sp.e}<br>🎨 ${VISN[sp.r]}</em>`:''}</div>`}).join('');
   $('bag').classList.add('on');
@@ -898,7 +899,7 @@ $('bagX').onclick=()=>$('bag').classList.remove('on');
 function phaseToast(m){const t=$('pht');t.textContent=m;t.classList.toggle('fire',phase===4);t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
 function openShop(){
   const draw=()=>{$('prBank').textContent=bank;$('prList').innerHTML=SPX.map(x=>{const n=rec.ch[x.id]||0,full=n>=CHMAX;
-    return `<div class="pri">${coneTag(spL(x.id),{badge:x.ic,bc:x.c})}<div><b>${x.n}</b><small>${x.d}</small><div class="pips" style="--c:${x.c}">${Array.from({length:CHMAX},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}<span>下局 ${n*2}%</span></div></div><button data-id="${x.id}" ${full||bank<x.p?'disabled':''}>${full?'已满':`<svg viewBox="0 0 20 28"><use href="#seed"/></svg>${x.p}`}</button></div>`}).join('')};
+    return `<div class="pri">${coneTag(spL(x.id),{badge:x.ic,bc:x.c})}<div><b>${x.n}</b><small>${x.d}</small><div class="pips" style="--c:${x.c}">${Array.from({length:CHMAX},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}<span>下局 ${chPct(x.id,n)}%</span></div></div><button data-id="${x.id}" ${full||bank<x.p?'disabled':''}>${full?'已满':`<svg viewBox="0 0 20 28"><use href="#seed"/></svg>${x.p}`}</button></div>`}).join('')};
   $('prList').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=spX(b.dataset.id),n=rec.ch[x.id]||0;if(bank<x.p||n>=CHMAX)return;bank-=x.p;save();rec.ch[x.id]=n+1;saveRec();SFX.buy();draw()};
   $('prGo').onclick=()=>$('prep').classList.remove('on');
   draw();$('prep').classList.add('on');
