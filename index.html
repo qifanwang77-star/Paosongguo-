@@ -135,6 +135,10 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 #ovGo{flex:1.6}
 .go .alt{background:var(--sky);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;box-shadow:0 4px 0 rgba(80,50,20,.18)}
 .go button:disabled{opacity:.35}
+.pht{position:fixed;left:50%;top:22%;z-index:9;pointer-events:none;font-size:30px;white-space:nowrap;color:#ffd23f;-webkit-text-stroke:5px #3a2717;paint-order:stroke fill;filter:drop-shadow(0 4px 0 rgba(58,39,23,.35));opacity:0;transform:translate(-50%,0) rotate(-5deg)}
+.pht.on{animation:phIn 1.8s cubic-bezier(.2,1.4,.4,1) forwards}
+.pht.fire{color:#ff6b3d;font-size:34px}
+@keyframes phIn{0%{opacity:0;transform:translate(-50%,10px) rotate(-5deg) scale(.4)}15%{opacity:1;transform:translate(-50%,0) rotate(-5deg) scale(1.12)}25%{transform:translate(-50%,0) rotate(-5deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px) rotate(-5deg)}}
 .lvb{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;background:rgba(58,39,23,.35)}
 .lvb.on{display:flex}
 .lvt{font-size:84px;line-height:1;letter-spacing:.06em;color:#fff;-webkit-text-stroke:8px #3a2717;paint-order:stroke fill;filter:drop-shadow(0 6px 0 rgba(58,39,23,.4));animation:lvIn .6s cubic-bezier(.2,1.6,.4,1) both}
@@ -181,6 +185,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
+<div class="pht" id="pht"></div>
 <div class="lvb" id="lvb" aria-live="polite"><div class="lvt" id="lvt">第 1 关</div><div class="lvs" id="lvs"></div></div>
 <div class="winfx" id="winfx" aria-hidden="true"><div class="wr"></div><div class="wg"></div><div class="wt">胜利！</div></div>
 <div class="ov" id="ad"><div class="adbox">
@@ -229,8 +234,17 @@ const need=()=>lv<NEED.length?NEED[lv]:450+30*(lv-7), limit=()=>lv===1?60:lv===2
 // 掉落间隔（游戏秒）：第 1 关很慢，第 2 关陡增，之后慢慢变快
 const DROP=[0,3.5,1.6,1.5,1.45,1.4,1.35,1.3];
 const SOAK=.85; // 整体泡水速度
+// 第 2 关起分四个阶段（按本关松子进度 0–25–50–75–100%）：越往后小松果越多、掉得越快，最后阶段自动开火炉
+const PH=[null,
+  {mid:.15,big:.06,small:.35,drop:1,  msg:''},
+  {mid:.08,big:.03,small:.30,drop:.82,msg:'小松果变多了！'},
+  {mid:.03,big:.01,small:.20,drop:.66,msg:'越掉越快！'},
+  {mid:0,  big:0,  small:.10,drop:.5, msg:'最后冲刺：火炉全开！'}];
+let phase=0;
+const calcPhase=()=>lv===1?0:got<need()*.25?1:got<need()*.5?2:got<need()*.75?3:4;
+const hot=()=>heat>0||phase===4;
 const nPots=()=>lv===1?3:6;
-const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)];
+const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)]*(phase?PH[phase].drop:1);
 const grade=c=>{const d=c.e-SIZES[c.z].T;return d<W.ok?0:d<W.good?1:d<W.perf?2:d<=W.perfEnd?3:d<=W.over?4:5};
 
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
@@ -256,7 +270,8 @@ function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClient
 new ResizeObserver(size).observe(cv);
 function spawn(){
   const mx=maxSize();let z=0;const r=Math.random();
-  if(mx>=1&&r<.35)z=1;if(mx>=2&&r<.15)z=2;if(mx>=3&&r<.06)z=3;
+  const P=phase?PH[phase]:{small:.35,mid:.15,big:.06};
+  if(mx>=1&&r<P.small)z=1;if(mx>=2&&r<P.mid)z=2;if(mx>=3&&r<P.big)z=3;
   const R=SIZES[z].r*J.u;
   pile.push({x:(J.l+J.r)/2+(Math.random()-.5)*(J.r-J.l-2*R)*.6,y:-R,vx:(Math.random()-.5)*30,vy:60,r:R,z,a:(Math.random()-.5)*.8,va:(Math.random()-.5)*3,age:0});
 }
@@ -329,7 +344,7 @@ function potSVG(p,now){
     const tot=S.T+W.over,R=33,C=2*Math.PI*R,f=x=>Math.max(0,Math.min(x/tot,1)),cy=84;
     const arc=(a,b,col,w)=>`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${C*(f(b)-f(a))} ${C}" stroke-dashoffset="${-C*f(a)}" transform="rotate(-90 50 ${cy})"/>`;
     const inP=d>=W.perf&&d<=W.perfEnd,ang=f(c.e)*2*Math.PI-Math.PI/2;
-    ring=`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6"/>${arc(S.T+W.ok,S.T+W.good,'#eadbc4',5)}${arc(S.T+W.good,S.T+W.perf,'#b9e3b0',5.5)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ff9f1c',9)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ffd66b',4)}${arc(S.T+W.perfEnd,S.T+W.over,'#c9c3b5',6)}${arc(0,Math.min(c.e,tot),'rgba(58,39,23,.55)',2.5)}
+    ring=`<circle cx="50" cy="${cy}" r="${R}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6"/>${arc(S.T+W.ok,S.T+W.good,'#eadbc4',5)}${arc(S.T+W.good,S.T+W.perf,'#b9e3b0',5.5)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ff9f1c',9)}${arc(S.T+W.perf,S.T+W.perfEnd,'#ffd66b',4)}${arc(S.T+W.perfEnd,S.T+W.over,'#eadbc4',5)}${arc(0,Math.min(c.e,tot),'rgba(58,39,23,.55)',2.5)}
       <circle cx="${50+R*Math.cos(ang)}" cy="${cy+R*Math.sin(ang)}" r="${inP?6:4.5}" fill="${inP?'var(--amber)':'#fff'}" stroke="#3a2717" stroke-width="2"/>`;
     if(inP){const tw=.55+.45*Math.sin(now/110);front+=`<use href="#star" x="66" y="36" width="12" height="12" opacity="${tw}"/><use href="#star" x="24" y="48" width="8" height="8" opacity="${1-tw*.6}"/>`}
     if(!ruined&&!frozen)for(let k=0;k<3;k++){const t=((now/1500+k/3+p.i*.27)%1);front+=`<circle cx="${40+k*9+Math.sin(t*8+k)*3}" cy="${130-t*60}" r="${1.2+t*1.6}" fill="none" stroke="#fff" stroke-width="1" opacity="${.9*(1-t)}"/>`}
@@ -337,7 +352,7 @@ function potSVG(p,now){
     if(frozen)front+=`<rect x="14" y="26" width="72" height="118" rx="14" fill="#d9f3fd" opacity=".45"/><path d="M50 40v14M43 44l14 8M57 44l-14 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
   }
   let warm='',stove='';
-  if(heat>0){const fl=k=>{const h=8+4*Math.sin(now/90+k*2+p.i);return `<path d="M${38+k*12} 150q-5-${h*.5} 0-${h}q5 ${h*.5} 0 ${h}z" fill="#ff8a3d"/><path d="M${38+k*12} 150q-2.5-${h*.3} 0-${h*.55}q2.5 ${h*.3} 0 ${h*.55}z" fill="#ffd23f"/>`};
+  if(hot()){const fl=k=>{const h=8+4*Math.sin(now/90+k*2+p.i);return `<path d="M${38+k*12} 150q-5-${h*.5} 0-${h}q5 ${h*.5} 0 ${h}z" fill="#ff8a3d"/><path d="M${38+k*12} 150q-2.5-${h*.3} 0-${h*.55}q2.5 ${h*.3} 0 ${h*.55}z" fill="#ffd23f"/>`};
     stove=`<rect x="24" y="148" width="52" height="5" rx="2.5" fill="#6e6a66"/>${fl(0)}${fl(1)}${fl(2)}`;
     warm=`<path d="M16 62q34 6 68 0v68q0 12-12 12H28q-12 0-12-12z" fill="#ff9f5a" opacity=".22"/>`;
     for(let k=0;k<3;k++){const t=((now/1200+k/3+p.i*.2)%1);warm+=`<path d="M${36+k*14} ${56-t*26}q4-4 0-8q-4-4 0-8" stroke="#fff" stroke-width="2.2" fill="none" opacity="${.7*(1-t)}" stroke-linecap="round"/>`}}
@@ -353,7 +368,8 @@ function tapPot(p){
   if(arm){if(p.c&&!(p.c.f>0)){p.c.f=4;arm--;if(!arm)$('iIce').classList.remove('on')}else shake(p.el);return}
   if(!p.c){shake(p.el);tip(p.el,'从上面的大罐子里点一颗松果');return}
   const g=grade(p.c),z=p.c.z;p.c=null;
-  let gain=[0,1,Math.ceil(SIZES[z].p/2),SIZES[z].p,0,0][g];
+  const q=Math.max(1,Math.ceil(SIZES[z].p/4));
+  let gain=[0,q,Math.ceil(SIZES[z].p/2),SIZES[z].p,q,0][g];
   if(g===3)combo++;else combo=0;
   if(gain){got+=gain;bank+=gain;save();flySeeds(p,gain)}
   pop(p,g,gain,g===3?combo:0);
@@ -461,7 +477,8 @@ function banner(done){
   const b=$('lvb');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
   setTimeout(()=>{b.classList.remove('on');done()},lv===2?2200:1500);
 }
-function start(next){heat=0;$('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
+function phaseToast(m){const t=$('pht');t.textContent=m;t.classList.toggle('fire',phase===4);t.classList.remove('on');void t.offsetWidth;t.classList.add('on')}
+function start(next){heat=0;phase=0;$('iHeat').classList.remove('on');if(next)lv++;buildPots();dbl=false;got=0;combo=0;pile=[];drop=0;fullT=0;left=limit();ended=false;arm=0;pots.forEach(p=>{p.c=null;p.inbound=false});
   $('ov').classList.remove('on');hud();ended=true;banner(()=>{ended=false;for(let k=0;k<4;k++)setTimeout(spawn,k*180)})}
 $('ovGo').onclick=()=>start(win);
 $('ovDbl').onclick=()=>{if(dbl)return;ad(()=>{dbl=true;bank+=got;save();$('ovN').textContent=got*2;bump($('ovN'));shop()})};
@@ -493,8 +510,9 @@ let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!paused&&!ended){
-    if(heat>0){heat-=dt;if(heat<=0){heat=0;$('iHeat').classList.remove('on')}}
-    pots.forEach(p=>{if(!p.c)return;if(p.c.f>0){p.c.f-=dt;if(p.c.f<=0)hud()}else p.c.e+=dt*speed*SOAK*(heat>0?2:1)});
+    if(heat>0){heat-=dt;if(heat<=0){heat=0;$('iHeat').classList.toggle('on',hot())}}
+    pots.forEach(p=>{if(!p.c)return;if(p.c.f>0){p.c.f-=dt;if(p.c.f<=0)hud()}else p.c.e+=dt*speed*SOAK*(hot()?2:1)});
+    const np=calcPhase();if(np!==phase){const up=np>phase;phase=np;if(up&&PH[phase]&&PH[phase].msg)phaseToast(PH[phase].msg);$('iHeat').classList.toggle('on',hot())}
     left-=dt*speed;if(left<=0){left=0;finish(got>=need(),'time')}
     drop+=dt*speed;if(drop>=dropEvery()){drop=0;spawn()}
     phys(dt);
