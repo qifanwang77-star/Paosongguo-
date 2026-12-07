@@ -259,6 +259,7 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .infob .rk b{font-weight:400;font-size:22px;color:var(--pine);margin-left:auto}
 .infob .rk span{font-size:20px;width:26px;text-align:center}
 .sthero{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#fff3c4,#ffd98a);border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 2px rgba(58,39,23,.12)}.sthero>svg{width:44px;height:44px;flex:none}.sthero div{flex:1;text-align:center}.sthero small{display:block;font-size:13px;opacity:.7}.sthero b{font-weight:400;font-size:32px;color:#8e5f35;line-height:1.1}
+.stwide{grid-column:1/-1;background:linear-gradient(135deg,#ffe9c2,#ffd28a)!important}.stwide b{color:#b3471f!important}
 .stgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.st{background:var(--sky);border-radius:16px;padding:10px 6px 8px;text-align:center}.st svg{width:26px;height:26px;display:block;margin:0 auto 2px}.st b{display:block;font-weight:400;font-size:26px;color:var(--pine);line-height:1.1}.st small{font-size:13px;opacity:.7}
 .stcol{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;background:var(--sky);border-radius:16px;padding:10px 12px}.stcol b{font-weight:400;font-size:20px;color:var(--pine)}.stbar{grid-column:1/-1;height:10px;border-radius:5px;background:rgba(58,39,23,.12);overflow:hidden}.stbar i{display:block;height:100%;background:linear-gradient(90deg,#8cc59d,#3f6b4c);border-radius:5px}
 .infob .nt{font-size:13px;opacity:.6;margin:8px 2px 0}
@@ -657,7 +658,7 @@ function harvest(p,force){
   if(gain){got+=gain;bank+=gain;save();flySeeds(p,gain)}
   if(g===3)goldFx(p);
   pop(p,g,gain,g===3?combo:0);
-  if(g===3){SFX.perfect(combo);rec.nPerf=(rec.nPerf||0)+1}else if(g===2)SFX.ok();else if(g===1||g===4)SFX.meh();else SFX.bad();
+  if(g===3){SFX.perfect(combo);rec.nPerf=(rec.nPerf||0)+1;if(combo>(rec.maxCombo||0)){rec.maxCombo=combo;saveRec()}}else if(g===2)SFX.ok();else if(g===1||g===4)SFX.meh();else SFX.bad();
   setTimeout(hud,500);
   // 第 1 关：攒够目标立刻过关；第 2 关起玩到时间结束
   if(lv===1&&got>=need())setTimeout(()=>finish(true),700);
@@ -1128,7 +1129,7 @@ $('hSnd').onclick=()=>{SFX.on=!SFX.on;$('hSndI').setAttribute('href',SFX.on?'#ic
 function recHTML(){const d=today(),y=new Date(Date.now()-864e5),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate(),n=SPEC.filter(x=>rec.bag[x.id]).length;
   const tile=(ic,v,l,vb)=>`<div class="st"><svg${vb?` viewBox="${vb}"`:''}><use href="#${ic}"/></svg><b>${v}</b><small>${l}</small></div>`;
   return `<div class="sthero"><svg><use href="#icTrophy"/></svg><div><small>历史最佳</small><b>${rec.best||0}</b></div><div><small>今日最佳</small><b>${rec.dayKey===d?rec.dayBest||0:0}</b></div></div>
-  <div class="stgrid">${tile('icCal',rec.nClear||0,'通关天数')}${tile('flame',rec.lastClear===d||rec.lastClear===ys?rec.streak||0:0,'连续通关')}${tile('icStar',rec.nPerf||0,'累计完美','0 0 20 20')}${tile('seed',bank,'松子','0 0 20 28')}</div>
+  <div class="stgrid">${tile('icCal',rec.nClear||0,'通关天数')}${tile('flame',rec.lastClear===d||rec.lastClear===ys?rec.streak||0:0,'连续通关')}${tile('icStar',rec.nPerf||0,'累计完美','0 0 20 20')}${tile('seed',bank,'松子','0 0 20 28')}<div class="st stwide"><svg viewBox="0 0 20 20"><use href="#icStar"/></svg><b>${rec.maxCombo||0}</b><small>最高完美连击</small></div></div>
   <div class="stcol"><span>收集品种</span><b>${n} / ${SPEC.length}</b><div class="stbar"><i style="width:${n/SPEC.length*100}%"></i></div></div>`}
 function openInfo(t,html){$('infoT').textContent=t;$('infoB').innerHTML=html;$('info').classList.add('on')}
 $('infoX').onclick=()=>$('info').classList.remove('on');
