@@ -371,10 +371,10 @@ const save=()=>{try{localStorage.setItem('psg3_bank',bank);localStorage.setItem(
 // 目标松子：按“几乎全完美”模拟结果的约 80% 设定，只允许失误一两次（第 1 关放宽）
 // 第 1 关热身；第 2 关起 6 个泡水罐、松果狂掉、目标翻四倍（按模拟“熟练玩家”约 85% 设定）
 const DAILY=3; // 第几关开始是每日挑战
-const NEED=[0,20,30,280,330,360,390,420,450];
-const need=()=>lv<NEED.length?NEED[lv]:450+30*(lv-7), limit=()=>lv<DAILY?60:lv===DAILY?210:240, maxSize=()=>lv<DAILY?1:lv===DAILY?2:3;
+const NEED=[0,10,20,280,330,360,390,420,450];
+const need=()=>lv<NEED.length?NEED[lv]:450+30*(lv-7), limit=()=>lv===1?30:lv===2?45:lv===DAILY?210:240, maxSize=()=>lv<DAILY?1:lv===DAILY?2:3;
 // 掉落间隔（游戏秒）：第 1 关很慢，第 2 关陡增，之后慢慢变快
-const DROP=[0,3.8,3.5,1.6,1.5,1.45,1.4,1.35,1.3];
+const DROP=[0,2.8,3.2,1.6,1.5,1.45,1.4,1.35,1.3];
 const SOAK=.85; // 整体泡水速度
 // 第 2 关起分四个阶段（按本关松子进度 0–25–50–75–100%）：越往后小松果越多、掉得越快，最后阶段自动开火炉
 const PH=[null,
@@ -1006,7 +1006,7 @@ function loop(now){
   if(homeOn)drawHome(now);else{drawStore();pots.forEach(p=>potSVG(p,now))}
   requestAnimationFrame(loop);
 }
-lv=rec.lv1done?DAILY:Math.min(DAILY,(rec.warm||0)+1);
+lv=1;
 /* ---------- 主界面：大罐子里泡着一颗松果，慢慢开合；点它冒泡泡 ---------- */
 const HF={};
 function homeFrame(i,a){a=Math.round(a*20)/20;const k=i+'|'+a;if(HF[k])return HF[k];const f=FR[i];if(a<=0)return f;
@@ -1143,7 +1143,7 @@ $('hLot').onclick=()=>{if(HS.lotto)return;ad(()=>lottoSpin(rollTrial()))};
 $('infoB').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='go'){$('info').classList.remove('on');start(false)}if(b.dataset.act==='frag'){$('info').classList.remove('on');openBag()}});
 function upGo(){const tr=tselOK()&&SPEC.find(x=>x.id===rec.tsel);$('hGo').textContent=tr?`开始（试用${tr.n}）`:'开始'}
 var homeReady=false;
-function showHome(){ended=true;homeReady=true;if(rec.lv1done&&lv<DAILY)lv=DAILY;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
+function showHome(){ended=true;homeReady=true;lv=1;$('ov').classList.remove('on');document.querySelectorAll('.tip').forEach(t=>t.remove());
   upGo();$('hTap').style.opacity=rec.hTap?0:1;$('hSndI').setAttribute('href',SFX.on?'#icSnd':'#icMute');$('home').classList.add('on');drawStrip(false)}
 $('hGo').onclick=()=>start(false);
 $('ovHome').onclick=()=>showHome();
