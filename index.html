@@ -967,13 +967,13 @@ function loop(now){
 }
 if(rec.lv1done)lv=2;
 /* ---------- 主界面：大罐子里泡着一颗松果，慢慢开合；点它冒泡泡 ---------- */
-const hcv=$('hcv'),hg=hcv.getContext('2d');let HB=[],hSq=0,hLast=0,hBub=0;const hT0=performance.now();
+const hcv=$('hcv'),hg=hcv.getContext('2d');let HB=[],hSq=0,hLast=0,hBub=0;const HC={y:null,vy:0,a:.2,va:0,rest:.25};const hT0=performance.now();
 function drawHome(now){
   const r=Math.min(2,devicePixelRatio||1),W2=hcv.clientWidth,H2=hcv.clientHeight;if(!W2||!H2)return;
   if(hcv.width!==Math.round(W2*r)||hcv.height!==Math.round(H2*r)){hcv.width=Math.round(W2*r);hcv.height=Math.round(H2*r)}
   const dt=Math.min(.05,(now-(hLast||now))/1000);hLast=now;
   hg.setTransform(r,0,0,r,0,0);hg.clearRect(0,0,W2,H2);
-  const jw=Math.min(W2-128,W2*.74,(H2-44)/1.15),jh=jw*1.15,x0=(W2-jw)/2,y0=H2-jh-26,rad=jw*.14;
+  const jw=Math.min(W2-128,W2*.6,(H2-44)/1.75),jh=jw*1.75,x0=(W2-jw)/2,y0=H2-jh-26,rad=jw*.2;
   const rr2=(x,y,w,h,q)=>{hg.beginPath();hg.moveTo(x+q,y);hg.arcTo(x+w,y,x+w,y+h,q);hg.arcTo(x+w,y+h,x,y+h,q);hg.arcTo(x,y+h,x,y,q);hg.arcTo(x,y,x+w,y,q);hg.closePath()};
   hg.fillStyle='rgba(60,36,16,.15)';hg.beginPath();hg.ellipse(W2/2,y0+jh+2,jw*.46,6,0,0,7);hg.fill();
   rr2(x0,y0,jw,jh,rad);hg.fillStyle=JAR.g;hg.fill();
@@ -981,13 +981,21 @@ function drawHome(now){
   const t=((now-hT0)/1000)%32,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
   const lvl=t<4?ease(t/4):t<18?1:t<22?1-ease((t-18)/4):0;
   const fi=t<4?0:t<16?23*ease((t-4)/12):t<22?23:23*(1-ease((t-22)/6));
-  const wy=y0+jh*(1.03-.79*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
+  const wy=y0+jh*(1.03-.99*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
   for(let i=0;i<=24;i++){const x=x0+jw*i/24;hg.lineTo(x,wy+Math.sin(now/700+i*.7)*2.2*(.4+.6*lvl))}hg.lineTo(x0+jw,y0+jh);hg.lineTo(x0,y0+jh);hg.closePath();hg.fill();hg.globalAlpha=1;
-  // 水多时松果浮起来、轻轻晃；水退了就沉到罐底
-  const L=jw*.6,cyLow=y0+jh-L*.5-8,cyHigh=y0+jh*.58,cy=cyLow+(cyHigh-cyLow)*lvl+Math.sin(now/830)*4*lvl;
+  // 松果：张开时约占罐宽 3/4。水涨它就浮上去，水退它就掉下来，落地会歪、会弹一下
+  const L=jw*.75/CFA,bot=y0+jh-L*.46-4,flo=Math.min(bot,Math.max(wy+L*.2,y0+L*.52+8));
+  if(HC.y==null)HC.y=bot;
+  const inWater=HC.y>=flo-2&&wy<bot;
+  if(inWater){HC.vy+=(-(HC.y-flo)*14-HC.vy*4)*dt;HC.va+=(-(HC.a-Math.sin(now/1300)*.18)*3-HC.va*2.5)*dt+Math.sin(now/470)*.25*dt}
+  else HC.vy+=700*dt;
+  HC.y+=HC.vy*dt;HC.a+=HC.va*dt;
+  if(HC.y>bot){const hit=HC.vy;HC.y=bot;if(hit>60){HC.vy=-hit*.28;HC.va+=(Math.random()-.5)*Math.min(5,hit/90);HC.rest=(Math.random()-.5)*.9}else HC.vy=0}
+  if(HC.y>=bot-1&&!inWater){HC.va+=((HC.rest-HC.a)*9-HC.va*5)*dt}
+  const cy=HC.y;
   if(fi>21.5){const a=(fi-21.5)/1.5,g2=hg.createRadialGradient(W2/2,cy,L*.1,W2/2,cy,L*.75);g2.addColorStop(0,`rgba(255,236,150,${.7*a})`);g2.addColorStop(1,'rgba(255,200,60,0)');hg.fillStyle=g2;hg.beginPath();hg.arc(W2/2,cy,L*.75,0,7);hg.fill()}
   hSq*=Math.pow(.02,dt);const sq=hSq*Math.sin(now/45);
-  hg.save();hg.translate(W2/2,cy);hg.scale(1+sq*.1,1-sq*.1);if(FR)drawFrames(hg,null,fi,-L*CFA/2,-L/2,L*CFA,L);hg.restore();
+  hg.save();hg.translate(W2/2,cy);hg.rotate(HC.a);hg.scale(1+sq*.1,1-sq*.1);if(FR)drawFrames(hg,null,fi,-L*CFA/2,-L/2,L*CFA,L);hg.restore();
   // 泡泡
   hBub-=dt;if(hBub<=0&&lvl>.3){hBub=.35+Math.random()*.5;HB.push({x:W2/2+(Math.random()-.5)*jw*.6,y:y0+jh-10,r:2+Math.random()*3,v:30+Math.random()*30,ph:Math.random()*6})}
   hg.strokeStyle='rgba(255,255,255,.8)';hg.lineWidth=1.4;
@@ -1000,7 +1008,7 @@ function drawHome(now){
 }
 hcv.addEventListener('pointerdown',e=>{e.preventDefault();const b=hcv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;
   for(let k=0;k<12;k++)HB.push({x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*30,r:2+Math.random()*5,v:50+Math.random()*80,ph:Math.random()*6});
-  hSq=1;SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
+  hSq=1;HC.vy-=120;HC.va+=(x<hcv.clientWidth/2?1:-1)*(1+Math.random());SFX.bubble();if(!rec.hTap){rec.hTap=1;saveRec()}$('hTap').style.opacity=0});
 // 品种横条：首尾相接，可以一直滑
 const CARDS=()=>[{id:'plain',n:'原色松果',r:-1,e:'没有特殊效果'}].concat(SPEC);
 const isOn=sp=>sp.id==='plain'?rec.skin.use.cone==='plain':rec.skin.use.cone==='sp_'+sp.id;
