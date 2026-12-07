@@ -235,8 +235,8 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 .hjar{position:relative;flex:1;min-height:150px;margin:0 -4px}
 .hjar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:none}
 .htap{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:15px;color:var(--wood2);background:var(--card);border-radius:99px;padding:2px 12px;pointer-events:none;animation:beat 1.4s ease-in-out infinite;transition:opacity .4s}
-.hband{border-radius:24px;overflow:hidden;padding:0 8px;background:rgba(142,95,53,.2);background:color-mix(in srgb,var(--wood2) 22%,transparent);box-shadow:inset 0 2px 6px rgba(80,50,20,.18)}
-.hstrip{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.hband{border-radius:26px;overflow:hidden;padding:6px 8px;background:rgba(142,95,53,.2);background:color-mix(in srgb,var(--wood2) 22%,transparent);box-shadow:inset 0 2px 6px rgba(80,50,20,.18)}
+.hstrip{display:flex;gap:10px;overflow-x:auto;padding:11px 4px 6px;border-radius:19px;background:rgba(142,95,53,.1);background:color-mix(in srgb,var(--wood2) 10%,transparent);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hstrip::-webkit-scrollbar{display:none}
 .hc{flex:none;width:84px;height:84px;border-radius:18px;background:var(--card);border:3px solid #e2d3b8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;padding:6px 4px;transition:transform .15s}
 .hc[style*="--rc"]{border-color:var(--rc);background:#fff8ea;background:color-mix(in srgb,var(--rc) 16%,var(--card))}
@@ -977,11 +977,11 @@ function drawHome(now){
   const rr2=(x,y,w,h,q)=>{hg.beginPath();hg.moveTo(x+q,y);hg.arcTo(x+w,y,x+w,y+h,q);hg.arcTo(x+w,y+h,x,y+h,q);hg.arcTo(x,y+h,x,y,q);hg.arcTo(x,y,x+w,y,q);hg.closePath()};
   hg.fillStyle='rgba(60,36,16,.15)';hg.beginPath();hg.ellipse(W2/2,y0+jh+2,jw*.46,6,0,0,7);hg.fill();
   rr2(x0,y0,jw,jh,rad);hg.fillStyle=JAR.g;hg.fill();
-  // 一个循环约 28 秒：水涨上来 → 松果慢慢合拢到金色 → 水退掉 → 松果慢慢张开
-  const t=((now-hT0)/1000)%28,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+  // 一个循环约 32 秒：水涨上来 → 松果慢慢合拢到金色 → 水彻底退干 → 松果慢慢张开 → 完全张开后停一会儿 → 再涨水
+  const t=((now-hT0)/1000)%32,ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
   const lvl=t<4?ease(t/4):t<18?1:t<22?1-ease((t-18)/4):0;
   const fi=t<4?0:t<16?23*ease((t-4)/12):t<22?23:23*(1-ease((t-22)/6));
-  const wy=y0+jh*(.9-.66*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
+  const wy=y0+jh*(1.03-.79*lvl);hg.save();rr2(x0,y0,jw,jh,rad);hg.clip();hg.fillStyle=JAR.w;hg.globalAlpha=.26;hg.beginPath();hg.moveTo(x0,wy);
   for(let i=0;i<=24;i++){const x=x0+jw*i/24;hg.lineTo(x,wy+Math.sin(now/700+i*.7)*2.2*(.4+.6*lvl))}hg.lineTo(x0+jw,y0+jh);hg.lineTo(x0,y0+jh);hg.closePath();hg.fill();hg.globalAlpha=1;
   // 水多时松果浮起来、轻轻晃；水退了就沉到罐底
   const L=jw*.6,cyLow=y0+jh-L*.5-8,cyHigh=y0+jh*.58,cy=cyLow+(cyHigh-cyLow)*lvl+Math.sin(now/830)*4*lvl;
