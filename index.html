@@ -408,15 +408,15 @@ function spawn(){
   if(mx>=1&&r<P.small)z=1;if(mx>=2&&r<P.mid)z=2;if(mx>=3&&r<P.big)z=3;
   const R=SIZES[z].r*J.u;
   const sp=rollSpecial(),RR=sp==='jin'?R:sp?SIZES[1].r*J.u:R;
-  pile.push({x:(J.l+J.r)/2+(Math.random()-.5)*(J.r-J.l-2*RR)*.6,y:-RR,vx:(Math.random()-.5)*30,vy:60,r:RR,z:sp&&sp!=='jin'?1:z,sp,a:(Math.random()-.5)*.8,va:(Math.random()-.5)*3,age:0});
+  pile.push({x:(J.l+J.r)/2+(Math.random()-.5)*(J.r-J.l-2*RR)*.6,y:-RR,vx:(Math.random()-.5)*30,vy:60,r:RR,z:sp&&sp!=='jin'?1:z,sp,a:Math.random()*Math.PI*2,va:(Math.random()-.5)*6,age:0});
 }
 function phys(dt){
   const g=900;
-  for(const c of pile){c.vy+=g*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.va*dt;c.a*=.995;c.age+=dt;c.vx*=.995;c.va*=.98}
+  for(const c of pile){c.vy+=g*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.a+=c.va*dt;c.age+=dt;c.vx*=.995;c.va*=.98}
   for(let it=0;it<5;it++){
     for(const c of pile){
       if(c.y>J.top){if(c.x-c.r<J.l){c.x=J.l+c.r;c.vx=Math.abs(c.vx)*.3}if(c.x+c.r>J.r){c.x=J.r-c.r;c.vx=-Math.abs(c.vx)*.3}}
-      if(c.y+c.r>J.bot){c.y=J.bot-c.r;c.vy=-c.vy*.2;c.vx*=.85;c.va*=.8}
+      if(c.y+c.r>J.bot){c.y=J.bot-c.r;c.vy=-c.vy*.2;c.vx*=.85;c.va=c.va*.8+c.vx/c.r*.15}
     }
     for(let i=0;i<pile.length;i++)for(let j=i+1;j<pile.length;j++){
       const a=pile[i],b=pile[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
