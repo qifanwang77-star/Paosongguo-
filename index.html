@@ -106,7 +106,6 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
     <div class="tw"><button class="tool" id="iIce" aria-label="冰袋"><svg class="ico"><use href="#ice"/></svg><b id="nIce">1</b></button>冰袋</div>
     <div class="tw"><button class="tool" id="iTime" aria-label="沙漏" style="color:var(--wood2)"><svg class="ico"><use href="#hourglass"/></svg><b id="nTime">1</b></button>沙漏</div>
     <span class="sp"></span>
-    <button class="round ghost" id="bSpeed" aria-label="试玩加速" aria-pressed="true"><svg class="ico"><use href="#fast"/></svg></button>
   </div>
 </div>
 </div>
@@ -162,15 +161,15 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
   <div class="stars" id="stars"></div>
   <div class="big"><svg viewBox="0 0 20 28"><use href="#seed"/></svg><span id="ovN">0</span></div>
   <div class="shop">
-    <div class="it"><svg><use href="#ice"/></svg><p>冰袋<small>冻住两个泡水罐 8 秒</small></p>
+    <div class="it"><svg><use href="#ice"/></svg><p>冰袋<small>冻住两个泡水罐 4 秒</small></p>
       <button class="buy" id="sIce"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>15</button><button class="adb" id="aIce">看广告</button></div>
-    <div class="it"><svg style="color:var(--wood2)"><use href="#hourglass"/></svg><p>沙漏<small>本关多 20 秒</small></p>
+    <div class="it"><svg style="color:var(--wood2)"><use href="#hourglass"/></svg><p>沙漏<small>本关多 10 秒</small></p>
       <button class="buy" id="sTime"><svg viewBox="0 0 20 28"><use href="#seed"/></svg>20</button><button class="adb" id="aTime">看广告</button></div>
   </div>
   <div class="go">
     <button class="alt" id="ovAd">看广告复活</button>
     <button class="alt" id="ovDbl">看广告 松子×2</button>
-    <button class="alt" id="ovMore"><svg width="22" height="22" style="color:var(--wood2)"><use href="#hourglass"/></svg>+20</button>
+    <button class="alt" id="ovMore"><svg width="22" height="22" style="color:var(--wood2)"><use href="#hourglass"/></svg>+10</button>
     <button id="ovGo" aria-label="继续"><svg><use href="#play"/></svg></button>
   </div>
 </div></div>
@@ -205,20 +204,22 @@ button:focus-visible,[role=button]:focus-visible{outline:3px solid var(--amber);
 
 <script>
 {
-const SIZES=[{n:'迷你松果',T:30,s:.6,p:2,r:.075},{n:'小松果',T:45,s:.74,p:5,r:.092},{n:'中松果',T:70,s:.88,p:9,r:.11},{n:'大松果',T:100,s:1.02,p:15,r:.13}];
+// 泡好所需秒数（真实时间）：大小之间差距拉大，混着泡更手忙脚乱
+const SIZES=[{n:'迷你松果',T:5,s:.6,p:2,r:.075},{n:'小松果',T:9,s:.74,p:4,r:.092},{n:'中松果',T:15,s:.88,p:7,r:.11},{n:'大松果',T:24,s:1.02,p:12,r:.13}];
 const GR=[['没泡透','linear-gradient(#f1ede4,#b9b2a3)'],['普通','linear-gradient(#ffe2b8,#d39a5c)'],['优秀','linear-gradient(#d9ffd0,#5fbf6e)'],['完美！','linear-gradient(#fff6b0,#ffc83d 45%,#ff8a3d)'],['泡过了','linear-gradient(#e9e4da,#a39c8e)'],['泡坏了','linear-gradient(#ffd0c4,#e0503c)']];
-const W={ok:-8,good:-5,perf:-2,perfEnd:2,over:6};
+// 判定窗口（秒，相对目标时间，所有尺寸一样窄）
+const W={ok:-1.6,good:-.9,perf:-.35,perfEnd:.35,over:1.2};
 const $=id=>document.getElementById(id);
-let speed=3,paused=false,ended=false,lv=1,got=0,bank=0,combo=0,pots=[],left=0,arm=0,inv={ice:1,time:1},win=false,fail='';
+let speed=1,paused=false,ended=false,lv=1,got=0,bank=0,combo=0,pots=[],left=0,arm=0,inv={ice:1,time:1},win=false,fail='';
 let pile=[],drop=0,fullT=0,dbl=false;
 try{bank=+localStorage.getItem('psg3_bank')||0;const v=JSON.parse(localStorage.getItem('psg3_inv')||'null');if(v)inv=v}catch(e){}
 const save=()=>{try{localStorage.setItem('psg3_bank',bank);localStorage.setItem('psg3_inv',JSON.stringify(inv))}catch(e){}};
 // 目标松子：按“几乎全完美”模拟结果的约 80% 设定，只允许失误一两次（第 1 关放宽）
 // 第 1 关热身；第 2 关起 6 个泡水罐、松果狂掉、目标翻四倍（按模拟“熟练玩家”约 85% 设定）
-const NEED=[0,20,80,95,110,125,140,155];
-const need=()=>lv<NEED.length?NEED[lv]:155+15*(lv-7), limit=()=>150+lv*30, maxSize=()=>Math.min(3,Math.floor((lv+1)/2));
+const NEED=[0,30,125,145,160,175,190,205];
+const need=()=>lv<NEED.length?NEED[lv]:205+15*(lv-7), limit=()=>lv===1?60:lv===2?70:80, maxSize=()=>lv===1?1:lv===2?2:3;
 // 掉落间隔（游戏秒）：第 1 关很慢，第 2 关陡增，之后慢慢变快
-const DROP=[0,16,4,3.8,3.6,3.4,3.2,3];
+const DROP=[0,3.5,1.1,1,.95,.9,.85,.8];
 const nPots=()=>lv===1?3:6;
 const dropEvery=()=>DROP[Math.min(lv,DROP.length-1)];
 const grade=c=>{const d=c.e-SIZES[c.z].T;return d<W.ok?0:d<W.good?1:d<W.perf?2:d<=W.perfEnd?3:d<=W.over?4:5};
@@ -246,7 +247,7 @@ function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClient
 new ResizeObserver(size).observe(cv);
 function spawn(){
   const mx=maxSize();let z=0;const r=Math.random();
-  if(mx>=1&&r<.22+lv*.04)z=1;if(mx>=2&&r<.1+lv*.02)z=2;if(mx>=3&&r<.05)z=3;
+  if(mx>=1&&r<.35)z=1;if(mx>=2&&r<.15)z=2;if(mx>=3&&r<.06)z=3;
   const R=SIZES[z].r*J.u;
   pile.push({x:(J.l+J.r)/2+(Math.random()-.5)*(J.r-J.l-2*R)*.6,y:-R,vx:(Math.random()-.5)*30,vy:60,r:R,z,a:(Math.random()-.5)*.8,va:(Math.random()-.5)*3,age:0});
 }
@@ -335,7 +336,7 @@ function buildPots(){
 }
 function tapPot(p){
   if(paused||ended)return;
-  if(arm){if(p.c&&!(p.c.f>0)){p.c.f=8;arm--;if(!arm)$('iIce').classList.remove('on')}else shake(p.el);return}
+  if(arm){if(p.c&&!(p.c.f>0)){p.c.f=4;arm--;if(!arm)$('iIce').classList.remove('on')}else shake(p.el);return}
   if(!p.c){shake(p.el);tip(p.el,'从上面的大罐子里点一颗松果');return}
   const g=grade(p.c),z=p.c.z;p.c=null;
   let gain=[0,1,Math.ceil(SIZES[z].p/2),SIZES[z].p,0,0][g];
@@ -432,8 +433,8 @@ $('sTime').onclick=()=>{if(bank<20)return;bank-=20;inv.time++;save();hud();shop(
 $('aIce').onclick=()=>ad(()=>{inv.ice++;save();hud();shop()});
 $('aTime').onclick=()=>ad(()=>{inv.time++;save();hud();shop()});
 const resume=()=>{ended=false;fullT=0;$('ov').classList.remove('on');hud()};
-$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=20*speed;save();resume()};
-$('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=30*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
+$('ovMore').onclick=()=>{if(!inv.time)return;inv.time--;left+=10*speed;save();resume()};
+$('ovAd').onclick=()=>ad(()=>{if(fail==='full'){pile.sort((a,b)=>a.y-b.y);pile.splice(0,Math.ceil(pile.length*.4))}else left+=15*speed;pots.forEach(p=>{if(p.c&&grade(p.c)===5)p.c=null});resume()});
 const SUB={1:'先热热身',2:'难度飙升！'};
 function banner(done){
   $('lvt').textContent=`第 ${lv} 关`;const sb=$('lvs');sb.textContent=SUB[lv]||(lv>2?'更难了！':'');sb.classList.toggle('hot',lv>=2);
@@ -448,12 +449,11 @@ $('ovDbl').onclick=()=>{if(dbl)return;ad(()=>{dbl=true;bank+=got;save();$('ovN')
 $('iIce').onclick=()=>{if(paused||ended)return;
   if(arm){inv.ice++;arm=0;$('iIce').classList.remove('on');save();hud();return}
   if(!inv.ice){tip($('iIce'),'冰袋用完了<small>结算时可用松子或看广告补充</small>');return}
-  if(!pots.some(p=>p.c&&!(p.c.f>0))){tip($('iIce'),'冰袋<small>冻住两个正在泡的罐子 8 秒</small>');return}
+  if(!pots.some(p=>p.c&&!(p.c.f>0))){tip($('iIce'),'冰袋<small>冻住两个正在泡的罐子 4 秒</small>');return}
   tip($('iIce'),'冰袋<small>点两个泡水罐冻住它们</small>');inv.ice--;arm=2;$('iIce').classList.add('on');save();hud()};
 $('iTime').onclick=()=>{if(paused||ended)return;if(!inv.time){tip($('iTime'),'沙漏用完了<small>结算时可用松子或看广告补充</small>');return}
-  inv.time--;left+=20*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +20 秒</small>')};
+  inv.time--;left+=10*speed;save();hud();bump($('timerP'));tip($('iTime'),'沙漏<small>本关时间 +10 秒</small>')};
 $('bPause').onclick=()=>{if(ended)return;paused=!paused;$('bPause').innerHTML=`<svg class="ico"><use href="#${paused?'play':'pause'}"/></svg>`;$('bPause').setAttribute('aria-label',paused?'继续':'暂停')};
-$('bSpeed').onclick=()=>{const r=left/speed;speed=speed===3?1:3;left=r*speed;$('bSpeed').setAttribute('aria-pressed',speed===3);tip($('bSpeed'),speed===3?'试玩加速 ×3':'真实节奏 ×1')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&!ended)$('bPause').click()});
 
 let last=performance.now();
